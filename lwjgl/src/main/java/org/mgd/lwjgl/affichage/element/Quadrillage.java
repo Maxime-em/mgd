@@ -124,10 +124,10 @@ public class Quadrillage extends GroupeFormes<String> {
                         .limit(centres.length)
                         .forEach(forme -> {
                             Float[] coordonnees = centres[index.getAndIncrement()];
-                            forme.deplacer(new float[]{colonneCase + coordonnees[0], nombreLignes - 1 - ligneCase + coordonnees[1], 0f}, 1_000);
+                            forme.repositionner(new float[]{colonneCase + coordonnees[0], nombreLignes - 1 - ligneCase + coordonnees[1], 0f}, 1_000);
                         });
             }
-            fluxFormesInvisibles(groupe).forEach(forme -> forme.deplacer(new float[]{colonneCase + 0.5f, nombreLignes - 1 - ligneCase + 0.5f, 0f}, 1_000));
+            fluxFormesInvisibles(groupe).forEach(forme -> forme.repositionner(new float[]{colonneCase + 0.5f, nombreLignes - 1 - ligneCase + 0.5f, 0f}, 1_000));
         });
     }
 

@@ -146,7 +146,7 @@ public abstract class Maillage extends ObjetAffichable {
 
     @Override
     public boolean survoler(Vue vue, EvenementSouris evenementSouris) {
-        survole = evenementSouris.calcul() && contour.intersecter(evenementSouris.coordonneesVision());
+        survole = visible && evenementSouris.calcul() && contour.intersecter(evenementSouris.coordonneesVision());
         return survole;
     }
 
@@ -218,6 +218,11 @@ public abstract class Maillage extends ObjetAffichable {
                 : transitions.getLast().arrive();
         Float[] arrivee = gravite.multiplication(Matrice.vecteur(position)).colonne(0);
         transitions.addLast(new TransitionDeplacement(depart, arrivee, duree));
+    }
+
+    public void repositionner(float[] position, long duree) {
+        transitions.clear();
+        deplacer(position, duree);
     }
 
     public void preparer(Vue vue) {
