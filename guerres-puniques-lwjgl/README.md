@@ -20,6 +20,8 @@ uniquement dans l'interface.
   module de jeu.
 - Embarquer une armée dans un transport et la débarquer lorsque les conditions du jeu le permettent.
 - Lancer les dés et afficher les valeurs obtenues.
+- Consulter les règles depuis le menu, y compris pendant une partie, avec les commandes de défilement et de taille du
+  texte.
 
 Les menus contextuels proposent aussi des actions d'attaque et une action permet de finir le tour. **Ces actions ne
 constituent pas encore une résolution complète du combat ou des tours** : les notifications correspondantes sont
@@ -50,6 +52,11 @@ Les fichiers distribués se trouvent dans `src/conf` :
 - `descriptions-actions.properties` contient les textes des actions et des informations associées. Il est lu en UTF-8
   dans `application.racine` ; ses paramètres `{0}`, `{1}`, etc. suivent la syntaxe de `MessageFormat`, qui impose de
   doubler les apostrophes. Chaque clé fournie est obligatoire.
+- `regles.md` contient les règles affichées par le menu. Le fichier est lu en UTF-8 à chaque ouverture depuis
+  `application.racine`. Une erreur est affichée et journalisée s'il est absent ou illisible. Le Markdown est analysé
+  avec commonmark-java et son extension pour les tableaux ; leur licence BSD est fournie dans
+  `licences\commonmark-java.txt`. Les commandes « Précédent » et « Suivant » font défiler le texte ; « A− » et
+  « A+ » ajustent sa taille. « Retour » revient au menu et Échap reprend la partie.
 - `application.police` désigne le fichier de police de l'interface, par un chemin absolu ou relatif à
   `application.racine`. Par défaut, `polices\Lato-Regular.ttf` est fourni avec sa licence `polices\OFL-Lato.txt`
   (SIL Open Font License 1.1, police Lato de Łukasz Dziedzic). La police est chargée une fois au démarrage.

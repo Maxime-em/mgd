@@ -48,6 +48,13 @@ public class Menu extends AffichageTeteHaute {
         placer(page);
     }
 
+    public void ajouterPage(Entite declencheur, Collection<Entite> contenu, Collection<Entite> commandes, Entite retour) {
+        List<Entite> actions = new ArrayList<>(commandes);
+        actions.add(retour);
+        pages.put(declencheur.uuid(), new Page(new ArrayList<>(contenu), actions));
+        pages.put(retour.uuid(), pages.get(identifiantPremierePage));
+    }
+
     public void premierePage() {
         effacerSurvol();
         pageCourante = pages.get(this.identifiantPremierePage);
@@ -93,7 +100,7 @@ public class Menu extends AffichageTeteHaute {
         effacerSurvol();
         if (visible) {
             pageCourante.textes.forEach(entite -> entite.survoler(vue, evenementSouris));
-            survole = pageCourante.textes.stream().anyMatch(ObjetAffichable::survole);
+            survole = true;
         }
         return survole;
     }

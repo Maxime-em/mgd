@@ -39,6 +39,7 @@
         <pdfbox.version>3.0.7</pdfbox.version>
         <javafx.version>26.0.1</javafx.version>
         <lwjgl.version>3.4.1</lwjgl.version>
+        <commonmark.version>0.33.0</commonmark.version>
         <mgd.commun.version>1.0-SNAPSHOT</mgd.commun.version>
         <mgd.jab.version>1.0-SNAPSHOT</mgd.jab.version>
         <mgd.pab.version>1.0-SNAPSHOT</mgd.pab.version>

@@ -59,6 +59,7 @@ public class GuerresPuniquesApplication extends Application {
 
     private final Jeu jeu;
     private final DescriptionsActions descriptionsActions;
+    private final Path fichierRegles;
     private final Path fichierPolice;
     private final Path dossierTextures;
     private final int[] tailleQuadrillage;
@@ -108,6 +109,9 @@ public class GuerresPuniquesApplication extends Application {
 
             LOGGER.info("Récupération du chemin du dossier racine.");
             Path dossierRacine = Path.of(proprietes.getProperty(APPLICATION_RACINE));
+
+            LOGGER.info("Chargement du fichier de règles.");
+            this.fichierRegles = dossierRacine.resolve("regles.md");
 
             LOGGER.info("Chargement des polices.");
             String cheminPolice = proprietes.getProperty(APPLICATION_POLICE);
@@ -283,12 +287,19 @@ public class GuerresPuniquesApplication extends Application {
 
     private void construireMenu() throws LwjglException, JeuException {
         menu = new Menu(fenetre);
+
         Action<Void> titre = new ActionTextuelle<>(fenetre, menu, 64f, policeDefaut, BLANC, () -> "Guerres puniques");
         Action<Void> charger = new ActionTextuelle<>(fenetre, menu, BOUTON_TAILLE_POLICE, policeDefaut, BLANC, () -> "Charger la partie");
         nouvellePartie = new ActionTextuelle<>(fenetre, menu, BOUTON_TAILLE_POLICE, policeDefaut, BLANC, () -> "Nouvelle partie");
         sauvegarder = new ActionTextuelle<>(fenetre, menu, BOUTON_TAILLE_POLICE, policeDefaut, BLANC, () -> "Sauvegarder la partie");
+        Action<Void> regles = new ActionTextuelle<>(fenetre, menu, BOUTON_TAILLE_POLICE, policeDefaut, BLANC, () -> "Règles");
         quitter = new ActionTextuelle<>(fenetre, menu, BOUTON_TAILLE_POLICE, policeDefaut, BLANC, () -> "Quitter");
-        menu.ajouterAccueil(Collections.singleton(titre), Arrays.asList(nouvellePartie, charger, sauvegarder, quitter));
+        menu.ajouterAccueil(Collections.singleton(titre), Arrays.asList(nouvellePartie, charger, sauvegarder, regles, quitter));
+
+        PageRegles pageRegles = new PageRegles(fenetre, menu, policeDefaut, fichierRegles);
+        menu.ajouterPage(regles, List.of(pageRegles), pageRegles.commandes(), pageRegles.retour());
+        fenetre.souscrire(regles, _ -> pageRegles.ouvrir());
+
         menu.ajouterPage(charger,
                 jeu.registre()
                         .getInformations()
