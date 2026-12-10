@@ -63,7 +63,17 @@ public abstract class Type extends Jo implements Comparable<Type>, Tabulable {
     }
 
     public void setMaximum(Integer maximum) {
+        if (maximum != null && maximum < 0) {
+            throw new IllegalArgumentException("Le maximum doit être positif ou nul.");
+        }
         this.maximum = maximum;
+    }
+
+    public boolean limiteAtteinte(long nombre) {
+        if (nombre < 0) {
+            throw new IllegalArgumentException("Le nombre d'éléments ne peut pas être négatif.");
+        }
+        return maximum != null && nombre >= maximum;
     }
 
     @Override

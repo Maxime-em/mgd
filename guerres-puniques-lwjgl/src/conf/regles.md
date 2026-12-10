@@ -121,8 +121,8 @@ Lorsqu'un bateau est détruit, toutes les unités qu'il transporte sont perdues 
 
 Une armée est un regroupement d'unités.
 
-Une armée opérationnelle contient au moins un soldat. Une armée qui perd tous ses soldats peut toutefois continuer à
-exister et à agir tant qu'il lui reste au moins un général.
+Une armée opérationnelle contient au moins un soldat ou un général. Elle peut donc être constituée d'un général seul et
+continuer à exister et à agir tant qu'il lui reste au moins un soldat ou un général.
 
 Une armée peut contenir :
 
@@ -135,7 +135,8 @@ Les armées sont les seules unités terrestres qui se déplacent sur la carte.
 
 Une armée en cours de création peut être temporairement vide dans la capitale. Une civilisation ne peut pas créer une
 nouvelle armée tant qu'elle possède déjà une armée vide. Une armée vide ne peut ni se déplacer ni combattre ; elle doit
-recevoir au moins un soldat pour devenir opérationnelle. Il n'y a pas de limite fixe au nombre d'armées d'une
+recevoir au moins un soldat ou un général pour devenir opérationnelle. Il n'y a pas de limite fixe au nombre d'armées
+d'une
 civilisation, mais une seule armée vide peut exister à la fois.
 
 Si une armée ne possède plus ni soldat ni général, ses catapultes et ses éléphants sont détruits et l'armée est
@@ -237,9 +238,7 @@ vide.
 La création est gratuite. L'armée est d'abord vide ; le joueur peut ensuite lui affecter des unités de la réserve en
 payant le coût de chaque action correspondante.
 
-Pour devenir opérationnelle, une armée doit contenir au minimum :
-
-- 1 soldat.
+Pour devenir opérationnelle, une armée doit contenir au minimum un soldat ou un général.
 
 ---
 
@@ -260,7 +259,7 @@ Conditions :
 
 - l'armée doit être située dans la capitale.
 
-Le général est retiré de la réserve et rejoint l'armée.
+Le général est retiré de la réserve et rejoint l'armée. Il peut être affecté à une armée vide.
 
 ---
 

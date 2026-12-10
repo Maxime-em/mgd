@@ -1,5 +1,6 @@
 package org.mgd.guerres.puniques.coeur.objet;
 
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -10,6 +11,11 @@ public class TypeUnite extends Type {
     private Integer force;
     private Integer coutAffectation;
     private String typeUniteRequis;
+
+    @Override
+    public void setMaximum(Integer maximum) {
+        super.setMaximum(Objects.requireNonNull(maximum, "Le maximum d'un type d'unité est obligatoire."));
+    }
 
     public Set<TypeRegion> getPraticables() {
         return praticables;

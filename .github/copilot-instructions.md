@@ -3,8 +3,9 @@
 - Le projet est écrit en français autant que possible : commentaires, Javadoc, noms de méthodes de test, messages de
   commit et réponses.
 - Les mots-clés, les API et les noms issus de bibliothèques restent en anglais.
-- Utiliser autant que possible `MessageFormat.format` pour les messages dynamiques, notamment ceux des logs et des
-  exceptions ; doubler les apostrophes dans les chaînes de format.
+- Privilégier le formatage natif des bibliothèques lorsqu'il est disponible, notamment les messages paramétrés de
+  Log4j 2. Sinon, utiliser autant que possible `MessageFormat.format` pour les messages dynamiques, notamment ceux des
+  exceptions ; doubler les apostrophes dans les chaînes de format `MessageFormat`.
 - Éviter les variables locales inutiles, notamment les simples alias ; utiliser directement la valeur existante lorsque
   cela ne nuit pas à la lisibilité ou au comportement.
 - Stack : Java 25, Maven multi-modules (`commun`, `jab`, `pab`, `gmel-coeur`, `gmel-pdf`, `gmel-javafx`), JavaFX, Gson,

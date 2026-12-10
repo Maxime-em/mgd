@@ -67,7 +67,9 @@ aussi résolus depuis le répertoire de travail : il faut donc les adapter si l'
 
 Les dimensions, les positions des capitales, les cartes CSV et les images doivent rester cohérentes entre elles. Par
 exemple, la configuration fournie décrit un quadrillage de 24 lignes et 36 colonnes ; chaque unité ou transport
-déclare les codes de régions qu'il peut pratiquer.
+déclare les codes de régions qu'il peut pratiquer. Les types d'unités et de transports doivent définir un maximum
+positif ou nul. Le nombre d'armées n'est pas limité par type ; une civilisation ne peut toutefois posséder qu'une seule
+armée vide.
 
 ## Construction et lancement
 
