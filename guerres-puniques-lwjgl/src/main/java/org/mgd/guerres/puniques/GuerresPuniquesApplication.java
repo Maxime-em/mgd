@@ -46,18 +46,20 @@ public class GuerresPuniquesApplication extends Application {
     private static final String APPLICATION_OMBRAGES = "application.ombrages";
     private static final String APPLICATION_TAILLE_QUADRILLAGE = "application.jeu.quadrillage.taille";
     private static final String APPLICATION_TAILLE_JETONS = "application.jeu.jetons.taille";
+    private static final String APPLICATION_POLICE = "application.police";
     private static final String IMAGE_LANCER_DEX = "Lancer les dés";
     private static final String IMAGE_FINIR_LE_TOUR = "Finir le tour";
     private static final String IMAGE_CIVILISATION_PREFIX = "Civilisation";
     private static final String IMAGE_DEPLOIEMENT_ARMEE_PREFIX = "Déploiement d'une armée";
     private static final String IMAGE_DEBARQUEMENT_ARMEE_PREFIX = "Débarquement d'une armée";
     private static final String IMAGE_DEPLOIEMENT_TRANSPORT_PREFIX = "Déploiement d'un transport";
-    private static final String POLICE_DEFAUT = "Calibri";
+    private static final String POLICE_DEFAUT = "défaut";
     private static final float PROFONDEUR = -21.5f;
     private static final float BOUTON_TAILLE_POLICE = 48f;
 
     private final Jeu jeu;
     private final DescriptionsActions descriptionsActions;
+    private final Path fichierPolice;
     private final Path dossierTextures;
     private final int[] tailleQuadrillage;
     private final int[] tailleJetons;
@@ -89,6 +91,7 @@ public class GuerresPuniquesApplication extends Application {
     private Informations informationsDesCivilisation;
     private Informations informationPointsAction;
     private Partie partie;
+    private NVGPolice policeDefaut;
 
     protected GuerresPuniquesApplication() throws LwjglException, IOException {
         super("Guerres puniques", 960, 16, 9);
@@ -105,6 +108,16 @@ public class GuerresPuniquesApplication extends Application {
 
             LOGGER.info("Récupération du chemin du dossier racine.");
             Path dossierRacine = Path.of(proprietes.getProperty(APPLICATION_RACINE));
+
+            LOGGER.info("Chargement des polices.");
+            String cheminPolice = proprietes.getProperty(APPLICATION_POLICE);
+            if (cheminPolice == null || cheminPolice.isBlank()) {
+                throw new IllegalArgumentException(MessageFormat.format("La propriété {0} doit désigner un fichier de police.", APPLICATION_POLICE));
+            }
+            this.fichierPolice = dossierRacine.resolve(cheminPolice);
+            if (!Files.isRegularFile(fichierPolice) || !Files.isReadable(fichierPolice)) {
+                throw new IllegalArgumentException(MessageFormat.format("Le fichier de police {0} est absent ou illisible.", fichierPolice));
+            }
 
             LOGGER.info("Chargement des descriptions des actions.");
             this.descriptionsActions = new DescriptionsActions(dossierRacine.resolve("descriptions-actions.properties"));
@@ -161,7 +174,8 @@ public class GuerresPuniquesApplication extends Application {
     @Override
     protected void peupler() throws LwjglException {
         fenetre.creerContexteNvg();
-        creerPolice(fenetre.contexteNvg(), POLICE_DEFAUT, Path.of("C:\\Windows\\Fonts\\Calibri.ttf"));
+        creerPolice(fenetre.contexteNvg(), POLICE_DEFAUT, fichierPolice);
+        policeDefaut = obtenirPolice(fenetre.contexteNvg(), POLICE_DEFAUT);
         creerImage(fenetre.contexteNvg(), IMAGE_LANCER_DEX, dossierTextures.resolve("generales", "des.png"));
         creerImage(fenetre.contexteNvg(), IMAGE_FINIR_LE_TOUR, dossierTextures.resolve("generales", "fin_de_tour.png"));
 
@@ -177,7 +191,6 @@ public class GuerresPuniquesApplication extends Application {
     private void ajouterActions(Armee armee, boolean visible) throws LwjglException {
         Civilisation civilisation = armee.getOrigine();
         Barre<String> barreCivilisation = barresCivilisations.get(civilisation);
-        NVGPolice police = obtenirPolice(fenetre.contexteNvg(), POLICE_DEFAUT);
 
         Action<CivilisationArmee> actionArmee = new ActionImagee<>(fenetre,
                 barreCivilisation,
@@ -187,8 +200,8 @@ public class GuerresPuniquesApplication extends Application {
                 obtenirImage(fenetre.contexteNvg(), identifiantImageType(civilisation, Jeu.NOM_GROUPE_TYPES_ARMEES, armee.getType())));
         actionsArmees.ajouter(armee, actionArmee);
         barreCivilisation.ajouter(civilisation.getNom(), actionArmee);
-        barreCivilisation.informer(actionArmee, police, () -> armee.getType().getLibelle(), visible);
-        barreCivilisation.informer(actionArmee, police, () -> descriptionsActions.force(armee), false);
+        barreCivilisation.informer(actionArmee, policeDefaut, () -> armee.getType().getLibelle(), visible);
+        barreCivilisation.informer(actionArmee, policeDefaut, () -> descriptionsActions.force(armee), false);
 
         Action<Civilisation> actionCivilisation = actionsCivilisations.identifiable(civilisation);
         for (TypeUnite type : civilisation.getTypesUnites()) {
@@ -200,11 +213,11 @@ public class GuerresPuniquesApplication extends Application {
                     obtenirImage(fenetre.contexteNvg(), identifiantImageType(civilisation, Jeu.NOM_GROUPE_TYPES_UNITES, type)));
             actionsArmeesAjouterUnite.ajouter(armee, type, actionArmeeAjouterUnite);
             barreGenerale.ajouter(actionArmee.uuid(), actionArmeeAjouterUnite);
-            barreGenerale.informer(actionArmeeAjouterUnite, police, () -> descriptionsActions.ajouterUnite(type), visible);
-            barreGenerale.informer(actionArmeeAjouterUnite, police, () -> descriptionsActions.constitution(type), false);
-            barreGenerale.informer(actionArmeeAjouterUnite, police, () -> descriptionsActions.force(type), false);
+            barreGenerale.informer(actionArmeeAjouterUnite, policeDefaut, () -> descriptionsActions.ajouterUnite(type), visible);
+            barreGenerale.informer(actionArmeeAjouterUnite, policeDefaut, () -> descriptionsActions.constitution(type), false);
+            barreGenerale.informer(actionArmeeAjouterUnite, policeDefaut, () -> descriptionsActions.force(type), false);
 
-            barreCivilisation.informer(actionArmee, police, () -> descriptionsActions.unites(armee, type), false);
+            barreCivilisation.informer(actionArmee, policeDefaut, () -> descriptionsActions.unites(armee, type), false);
 
             actionArmee.lier(actionArmeeAjouterUnite);
             actionCivilisation.lier(actionArmeeAjouterUnite);
@@ -225,9 +238,8 @@ public class GuerresPuniquesApplication extends Application {
     }
 
     private void ajouterMenuContextuel(Armee armee) throws LwjglException {
-        NVGPolice police = obtenirPolice(fenetre.contexteNvg(), POLICE_DEFAUT);
         MenuContextuel menuContextuel = new MenuContextuel(fenetre, 10, 10);
-        Action<Armee> actionAttaqueArmee = new ActionTextuelle<>(fenetre, menuContextuel, armee, 24f, police, BLANC, descriptionsActions::attaquer);
+        Action<Armee> actionAttaqueArmee = new ActionTextuelle<>(fenetre, menuContextuel, armee, 24f, policeDefaut, BLANC, descriptionsActions::attaquer);
         menuContextuel.ajouter(actionAttaqueArmee);
         actionsArmeesAttaquer.ajouter(armee, actionAttaqueArmee);
         menusContextuelsArmees.put(armee, menuContextuel);
@@ -236,7 +248,6 @@ public class GuerresPuniquesApplication extends Application {
     private void ajouterActions(Transport transport, boolean visible) throws LwjglException {
         Civilisation civilisation = transport.getOrigine();
         Barre<String> barreCivilisation = barresCivilisations.get(civilisation);
-        NVGPolice police = obtenirPolice(fenetre.contexteNvg(), POLICE_DEFAUT);
 
         Action<CivilisationTransport> actionTransport = new ActionImagee<>(fenetre,
                 barreCivilisation,
@@ -246,8 +257,8 @@ public class GuerresPuniquesApplication extends Application {
                 obtenirImage(fenetre.contexteNvg(), identifiantImageType(civilisation, Jeu.NOM_GROUPE_TYPES_TRANSPORTS, transport.getType())));
         actionsTransports.ajouter(transport, actionTransport);
         barreCivilisation.ajouter(civilisation.getNom(), actionTransport);
-        barreCivilisation.informer(actionTransport, police, () -> transport.getType().getNom(), visible);
-        barreCivilisation.informer(actionTransport, police, () -> descriptionsActions.armeesEmbarquees(transport), false);
+        barreCivilisation.informer(actionTransport, policeDefaut, () -> transport.getType().getNom(), visible);
+        barreCivilisation.informer(actionTransport, policeDefaut, () -> descriptionsActions.armeesEmbarquees(transport), false);
 
         if (visible) {
             actionTransport.apparaitre();
@@ -255,10 +266,9 @@ public class GuerresPuniquesApplication extends Application {
     }
 
     private void ajouterMenuContextuel(Transport transport) throws LwjglException {
-        NVGPolice police = obtenirPolice(fenetre.contexteNvg(), POLICE_DEFAUT);
         MenuContextuel menuContextuel = new MenuContextuel(fenetre, 10, 10);
-        Action<Transport> actionTransportAttaquer = new ActionTextuelle<>(fenetre, menuContextuel, transport, 24f, police, BLANC, descriptionsActions::attaquer);
-        Action<Transport> actionTransportEmbarquer = new ActionTextuelle<>(fenetre, menuContextuel, transport, 24f, police, BLANC, descriptionsActions::embarquer);
+        Action<Transport> actionTransportAttaquer = new ActionTextuelle<>(fenetre, menuContextuel, transport, 24f, policeDefaut, BLANC, descriptionsActions::attaquer);
+        Action<Transport> actionTransportEmbarquer = new ActionTextuelle<>(fenetre, menuContextuel, transport, 24f, policeDefaut, BLANC, descriptionsActions::embarquer);
         menuContextuel.ajouter(actionTransportAttaquer, actionTransportEmbarquer);
         actionsTransportsAttaquer.ajouter(transport, actionTransportAttaquer);
         actionsTransportsEmbarquer.ajouter(transport, actionTransportEmbarquer);
@@ -272,22 +282,21 @@ public class GuerresPuniquesApplication extends Application {
     }
 
     private void construireMenu() throws LwjglException, JeuException {
-        NVGPolice police = obtenirPolice(fenetre.contexteNvg(), POLICE_DEFAUT);
         menu = new Menu(fenetre);
-        Action<Void> titre = new ActionTextuelle<>(fenetre, menu, 64f, police, BLANC, () -> "Guerres puniques");
-        Action<Void> charger = new ActionTextuelle<>(fenetre, menu, BOUTON_TAILLE_POLICE, police, BLANC, () -> "Charger la partie");
-        nouvellePartie = new ActionTextuelle<>(fenetre, menu, BOUTON_TAILLE_POLICE, police, BLANC, () -> "Nouvelle partie");
-        sauvegarder = new ActionTextuelle<>(fenetre, menu, BOUTON_TAILLE_POLICE, police, BLANC, () -> "Sauvegarder la partie");
-        quitter = new ActionTextuelle<>(fenetre, menu, BOUTON_TAILLE_POLICE, police, BLANC, () -> "Quitter");
+        Action<Void> titre = new ActionTextuelle<>(fenetre, menu, 64f, policeDefaut, BLANC, () -> "Guerres puniques");
+        Action<Void> charger = new ActionTextuelle<>(fenetre, menu, BOUTON_TAILLE_POLICE, policeDefaut, BLANC, () -> "Charger la partie");
+        nouvellePartie = new ActionTextuelle<>(fenetre, menu, BOUTON_TAILLE_POLICE, policeDefaut, BLANC, () -> "Nouvelle partie");
+        sauvegarder = new ActionTextuelle<>(fenetre, menu, BOUTON_TAILLE_POLICE, policeDefaut, BLANC, () -> "Sauvegarder la partie");
+        quitter = new ActionTextuelle<>(fenetre, menu, BOUTON_TAILLE_POLICE, policeDefaut, BLANC, () -> "Quitter");
         menu.ajouterAccueil(Collections.singleton(titre), Arrays.asList(nouvellePartie, charger, sauvegarder, quitter));
         menu.ajouterPage(charger,
                 jeu.registre()
                         .getInformations()
                         .entrySet()
                         .stream()
-                        .map(element -> actionSauvegarde(element.getKey(), element.getValue().getNom(), police))
+                        .map(element -> actionSauvegarde(element.getKey(), element.getValue().getNom(), policeDefaut))
                         .toList(),
-                police);
+                policeDefaut);
     }
 
     private void construireJeu() {
@@ -565,11 +574,11 @@ public class GuerresPuniquesApplication extends Application {
     }
 
     private Function<AffichageTeteHaute, Entite> nouveauBoutonSuivante() {
-        return affichage -> new ActionTextuelle<>(fenetre, affichage, 24f, obtenirPolice(fenetre.contexteNvg(), POLICE_DEFAUT), BLANC, () -> "Suivant");
+        return affichage -> new ActionTextuelle<>(fenetre, affichage, 24f, policeDefaut, BLANC, () -> "Suivant");
     }
 
     private Function<AffichageTeteHaute, Entite> nouveauBoutonPrecedente() {
-        return affichage -> new ActionTextuelle<>(fenetre, affichage, 24f, obtenirPolice(fenetre.contexteNvg(), POLICE_DEFAUT), BLANC, () -> "Précedent");
+        return affichage -> new ActionTextuelle<>(fenetre, affichage, 24f, policeDefaut, BLANC, () -> "Précedent");
     }
 
     private Function<AffichageTeteHaute, Entite> nouveauBoutonSecondaire() {
@@ -620,27 +629,26 @@ public class GuerresPuniquesApplication extends Application {
     private void configurerBarresActions() throws LwjglException {
         barreGenerale.ajouter(fenetre.uuid(), lancerDes);
 
-        NVGPolice police = obtenirPolice(fenetre.contexteNvg(), POLICE_DEFAUT);
-        barreGenerale.informer(lancerDes, police, descriptionsActions::lancerDes, false);
+        barreGenerale.informer(lancerDes, policeDefaut, descriptionsActions::lancerDes, false);
         for (Civilisation civilisation : partie.getCivilisations()) {
             Barre<String> barreCivilisation = barresCivilisations.get(civilisation);
             Action<Civilisation> actionCivilisation = actionsCivilisations.identifiable(civilisation);
             barreCivilisation.ajouter(actionCivilisation);
-            barreCivilisation.informer(actionCivilisation, police, civilisation::getNom, false);
-            barreCivilisation.informer(actionCivilisation, police, () -> descriptionsActions.types(civilisation.getTypesUnites(), civilisation.getReserve().getUnites()), false);
-            barreCivilisation.informer(actionCivilisation, police, () -> descriptionsActions.types(civilisation.getTypesTransports(), civilisation.getTransports()), false);
+            barreCivilisation.informer(actionCivilisation, policeDefaut, civilisation::getNom, false);
+            barreCivilisation.informer(actionCivilisation, policeDefaut, () -> descriptionsActions.types(civilisation.getTypesUnites(), civilisation.getReserve().getUnites()), false);
+            barreCivilisation.informer(actionCivilisation, policeDefaut, () -> descriptionsActions.types(civilisation.getTypesTransports(), civilisation.getTransports()), false);
             barreCivilisation.ajouter(civilisation.getNom());
 
             for (TypeArmee type : civilisation.getTypeArmees()) {
                 Action<CivilisationTypeArmee> actionArmeeDeployer = actionsArmeesDeployer.identifiable(type);
                 barreGenerale.ajouter(actionCivilisation.uuid(), actionArmeeDeployer);
-                barreGenerale.informer(actionArmeeDeployer, police, descriptionsActions::deployerArmee, false);
+                barreGenerale.informer(actionArmeeDeployer, policeDefaut, descriptionsActions::deployerArmee, false);
             }
 
             for (TypeTransport type : civilisation.getTypesTransports()) {
                 Action<CivilisationTypeTransport> actionTransportDeployer = actionsTransportDeployer.identifiable(type);
                 barreGenerale.ajouter(actionCivilisation.uuid(), actionTransportDeployer);
-                barreGenerale.informer(actionTransportDeployer, police, descriptionsActions::deployerTransport, false);
+                barreGenerale.informer(actionTransportDeployer, policeDefaut, descriptionsActions::deployerTransport, false);
             }
         }
     }
@@ -649,7 +657,7 @@ public class GuerresPuniquesApplication extends Application {
         informationsDesCivilisation = new Informations(fenetre, 10, fenetre.hauteur() - 110, 100, 100);
         informationsDesCivilisation.ajouter(creerValeurDes(fenetre,
                 informationsDesCivilisation,
-                obtenirPolice(fenetre.contexteNvg(), POLICE_DEFAUT),
+                policeDefaut,
                 () -> partie.getDesCivilisation().getValeur() != null ? partie.getDesCivilisation().getValeur().toString() : ""));
         informationsDesCivilisation.afficher();
     }
@@ -658,7 +666,7 @@ public class GuerresPuniquesApplication extends Application {
         informationPointsAction = new Informations(fenetre, fenetre.largeur() - 110, fenetre.hauteur() - 110, 100, 100);
         informationPointsAction.ajouter(creerValeurDes(fenetre,
                 informationPointsAction,
-                obtenirPolice(fenetre.contexteNvg(), POLICE_DEFAUT),
+                policeDefaut,
                 () -> Integer.toString(partie.getPointsAction())));
         informationPointsAction.afficher();
     }

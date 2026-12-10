@@ -96,7 +96,13 @@ public abstract class AffichageTeteHaute extends ObjetAffichable {
     }
 
     public static void creerPolice(long contexte, String identifiant, Path fichier) {
-        POLICES.computeIfAbsent(contextualiser(contexte, identifiant), _ -> new NVGPolice(identifiant, fichier, nvgCreateFont(contexte, identifiant, fichier.toString())));
+        POLICES.computeIfAbsent(contextualiser(contexte, identifiant), _ -> {
+            int police = nvgCreateFont(contexte, identifiant, fichier.toString());
+            if (police == -1) {
+                throw new IllegalStateException(MessageFormat.format("Impossible de charger la police \"{0}\" depuis {1}.", identifiant, fichier));
+            }
+            return new NVGPolice(identifiant, fichier, police);
+        });
     }
 
     public static void creerImage(long contexte, String identifiant, Path fichier) {

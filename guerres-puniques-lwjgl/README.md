@@ -50,6 +50,9 @@ Les fichiers distribués se trouvent dans `src/conf` :
 - `descriptions-actions.properties` contient les textes des actions et des informations associées. Il est lu en UTF-8
   dans `application.racine` ; ses paramètres `{0}`, `{1}`, etc. suivent la syntaxe de `MessageFormat`, qui impose de
   doubler les apostrophes. Chaque clé fournie est obligatoire.
+- `application.police` désigne le fichier de police de l'interface, par un chemin absolu ou relatif à
+  `application.racine`. Par défaut, `polices\Lato-Regular.ttf` est fourni avec sa licence `polices\OFL-Lato.txt`
+  (SIL Open Font License 1.1, police Lato de Łukasz Dziedzic). La police est chargée une fois au démarrage.
 - `jab.properties` configure la persistance : les parties et leur registre sont stockés sous `base`, relativement au
   répertoire de travail, et la configuration fournie utilise une sauvegarde synchrone.
 - `log4j2.properties` configure les journaux, notamment `logs/guerres-puniques.log` relativement au répertoire de
@@ -69,8 +72,7 @@ déclare les codes de régions qu'il peut pratiquer.
 ## Construction et lancement
 
 Prérequis : Java 25, Maven et un environnement graphique compatible avec GLFW et OpenGL. La distribution fournie
-contient les bibliothèques natives LWJGL pour **Windows** et le code charge la police
-`C:\Windows\Fonts\Calibri.ttf` : elle est donc prévue pour Windows en l'état.
+contient les bibliothèques natives LWJGL pour **Windows** : elle est donc prévue pour Windows en l'état.
 
 Depuis la racine du dépôt :
 
