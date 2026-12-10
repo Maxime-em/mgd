@@ -105,7 +105,15 @@ public class Jabm extends Jab {
         return new DesJao().nouveau(nouveauDes -> nouveauDes.setMaximum(6));
     }
 
-    public TypeUnite creerTypeUnite(String nom, Collection<TypeRegion> praticables, String libelle, String designation, Integer maximum, Integer vie, Integer force) throws JaoExecutionException, JaoParseException {
+    public TypeUnite creerTypeUnite(String nom,
+                                    Collection<TypeRegion> praticables,
+                                    String libelle,
+                                    String designation,
+                                    Integer maximum,
+                                    Integer vie,
+                                    Integer force,
+                                    Integer coutAffectation,
+                                    String typeUniteRequis) throws JaoExecutionException, JaoParseException {
         return new TypeUniteJao().nouveau(nouveauType -> {
             nouveauType.getPraticables().addAll(praticables);
             nouveauType.setNom(nom);
@@ -114,6 +122,8 @@ public class Jabm extends Jab {
             nouveauType.setMaximum(maximum);
             nouveauType.setConstitution(vie);
             nouveauType.setForce(force);
+            nouveauType.setCoutAffectation(coutAffectation);
+            nouveauType.setTypeUniteRequis(typeUniteRequis);
         });
     }
 

@@ -214,7 +214,14 @@ Le joueur dispose de :
 
 Le joueur dépense ses PA pour effectuer les actions de son choix.
 
-Les PA non utilisés sont perdus à la fin du tour.
+Une nouvelle partie commence avec 0 PA. Avant le premier lancer des dés, aucune civilisation n'est active et aucune
+action
+de jeu, même gratuite, n'est possible.
+
+Lancer les dés commence immédiatement un nouveau tour : les PA non utilisés sont perdus et remplacés par le résultat du
+nouveau lancer. Une civilisation peut effectuer ses actions gratuites même lorsqu'il lui reste 0 PA ; les actions
+payantes
+exigent un nombre de PA suffisant.
 
 ---
 

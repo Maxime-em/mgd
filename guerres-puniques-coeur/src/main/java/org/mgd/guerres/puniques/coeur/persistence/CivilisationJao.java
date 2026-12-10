@@ -7,6 +7,8 @@ import org.mgd.jab.persistence.Jao;
 import org.mgd.jab.persistence.exception.JaoExecutionException;
 import org.mgd.jab.persistence.exception.JaoParseException;
 
+import java.util.ArrayList;
+
 public class CivilisationJao extends Jao<CivilisationDto, Civilisation> {
     public CivilisationJao() {
         super(CivilisationDto.class, Civilisation.class);
@@ -21,6 +23,7 @@ public class CivilisationJao extends Jao<CivilisationDto, Civilisation> {
         civilisationDto.setTransports(new TransportJao().decharger(civilisation.getTransports()));
         civilisationDto.setArmees(new ArmeeJao().decharger(civilisation.getArmees()));
         civilisationDto.setNom(civilisation.getNom());
+        civilisationDto.setResultatsDeCivilisation(new ArrayList<>(civilisation.getResultatsDeCivilisation()));
         civilisationDto.setReserve(new ReserveJao().decharger(civilisation.getReserve()));
         civilisationDto.setCapitale(new RegionJao().dechargerVersReference(civilisation.getCapitale(), Partie.class, PartieJao.class));
 
@@ -35,6 +38,7 @@ public class CivilisationJao extends Jao<CivilisationDto, Civilisation> {
         civilisation.getTransports().addAll(new TransportJao().charger(dto.getTransports(), civilisation));
         civilisation.getArmees().addAll(new ArmeeJao().charger(dto.getArmees(), civilisation));
         civilisation.setNom(dto.getNom());
+        civilisation.getResultatsDeCivilisation().addAll(dto.getResultatsDeCivilisation());
         civilisation.setReserve(new ReserveJao().charger(dto.getReserve(), civilisation));
 
         postChargement(civilisation, objet -> objet.setCapitale(new RegionJao().chargerParReference(dto.getCapitale())));
@@ -53,6 +57,8 @@ public class CivilisationJao extends Jao<CivilisationDto, Civilisation> {
         cible.getArmees().clear();
         cible.getArmees().addAll(new ArmeeJao().dupliquer(source.getArmees()));
         cible.setNom(source.getNom());
+        cible.getResultatsDeCivilisation().clear();
+        cible.getResultatsDeCivilisation().addAll(source.getResultatsDeCivilisation());
         cible.setReserve(new ReserveJao().dupliquer(source.getReserve()));
         cible.setCapitale(new RegionJao().dupliquer(source.getCapitale()));
     }

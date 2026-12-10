@@ -22,6 +22,8 @@ public class TypeUniteJao extends Jao<TypeUniteDto, TypeUnite> {
         typeUniteDto.setMaximum(type.getMaximum());
         typeUniteDto.setConstitution(type.getConstitution());
         typeUniteDto.setForce(type.getForce());
+        typeUniteDto.setCoutAffectation(type.getCoutAffectation());
+        typeUniteDto.setTypeUniteRequis(type.getTypeUniteRequis());
 
         return typeUniteDto;
     }
@@ -34,6 +36,8 @@ public class TypeUniteJao extends Jao<TypeUniteDto, TypeUnite> {
         type.setMaximum(dto.getMaximum());
         type.setConstitution(dto.getConstitution());
         type.setForce(dto.getForce());
+        type.setCoutAffectation(dto.getCoutAffectation());
+        type.setTypeUniteRequis(dto.getTypeUniteRequis());
 
         postChargement(type, objet -> objet.getPraticables().addAll(new TypeRegionJao().chargerParReferences(dto.getPraticables())));
     }
@@ -48,5 +52,7 @@ public class TypeUniteJao extends Jao<TypeUniteDto, TypeUnite> {
         cible.setMaximum(source.getMaximum());
         cible.setConstitution(source.getConstitution());
         cible.setForce(source.getForce());
+        cible.setCoutAffectation(source.getCoutAffectation());
+        cible.setTypeUniteRequis(source.getTypeUniteRequis());
     }
 }

@@ -13,6 +13,7 @@ public class PartieDto extends Dto {
     private MondeDto monde;
     private DesDto desCivilisation;
     private DesDto desActions;
+    private int pointsAction;
 
     public List<CivilisationDto> getCivilisations() {
         return civilisations;
@@ -52,5 +53,13 @@ public class PartieDto extends Dto {
 
     public void setDesActions(DesDto desActions) {
         this.desActions = desActions;
+    }
+
+    public int getPointsAction() {
+        return pointsAction;
+    }
+
+    public void setPointsAction(int pointsAction) {
+        this.pointsAction = pointsAction;
     }
 }

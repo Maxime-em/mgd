@@ -12,6 +12,7 @@ public class Partie extends Jo {
     private Monde monde;
     private Des desCivilisation;
     private Des desActions;
+    private int pointsAction;
 
     public SortedSet<Civilisation> getCivilisations() {
         return civilisations;
@@ -49,6 +50,17 @@ public class Partie extends Jo {
         this.desActions = desActions;
     }
 
+    public int getPointsAction() {
+        return pointsAction;
+    }
+
+    public void setPointsAction(int pointsAction) {
+        if (pointsAction < 0) {
+            throw new IllegalArgumentException("Le nombre de points d'action ne peut pas être négatif.");
+        }
+        this.pointsAction = pointsAction;
+    }
+
     @Override
     public boolean idem(Object objet) {
         if (this == objet) return true;
@@ -57,6 +69,7 @@ public class Partie extends Jo {
                 && informations.idem(partie.informations)
                 && monde.idem(partie.monde)
                 && desCivilisation.idem(partie.desCivilisation)
-                && desActions.idem(partie.desActions);
+                && desActions.idem(partie.desActions)
+                && pointsAction == partie.pointsAction;
     }
 }

@@ -8,6 +8,8 @@ public class TypeUnite extends Type {
     private final Set<TypeRegion> praticables = new TreeSet<>();
     private Integer constitution;
     private Integer force;
+    private Integer coutAffectation;
+    private String typeUniteRequis;
 
     public Set<TypeRegion> getPraticables() {
         return praticables;
@@ -27,5 +29,24 @@ public class TypeUnite extends Type {
 
     public void setForce(Integer force) {
         this.force = force;
+    }
+
+    public Integer getCoutAffectation() {
+        return coutAffectation;
+    }
+
+    public void setCoutAffectation(Integer coutAffectation) {
+        if (coutAffectation == null || coutAffectation < 0) {
+            throw new IllegalArgumentException("Le coût d'affectation doit être un nombre positif ou nul.");
+        }
+        this.coutAffectation = coutAffectation;
+    }
+
+    public String getTypeUniteRequis() {
+        return typeUniteRequis;
+    }
+
+    public void setTypeUniteRequis(String typeUniteRequis) {
+        this.typeUniteRequis = typeUniteRequis;
     }
 }

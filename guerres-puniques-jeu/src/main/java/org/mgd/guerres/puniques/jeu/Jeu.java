@@ -37,6 +37,7 @@ public class Jeu {
     private final LinkedList<ChangementSelectionCivilisation> changementsSelectionCivilisation;
     private final LinkedList<ChangementDesCivilisation> changementsDesCivilisation;
     private final LinkedList<ChangementDesActions> changementsDesActions;
+    private final LinkedList<ChangementPointsAction> changementsPointsAction;
     private final LinkedList<ChangementDeploiement> changementsDeploiement;
     private final LinkedList<ChangementDeplacement> changementsDeplacement;
     private final LinkedList<ChangementAttaque> changementsAttaque;
@@ -59,6 +60,7 @@ public class Jeu {
             this.changementsSelectionCivilisation = new LinkedList<>();
             this.changementsDesCivilisation = new LinkedList<>();
             this.changementsDesActions = new LinkedList<>();
+            this.changementsPointsAction = new LinkedList<>();
             this.changementsDeploiement = new LinkedList<>();
             this.changementsDeplacement = new LinkedList<>();
             this.changementsAttaque = new LinkedList<>();
@@ -80,6 +82,7 @@ public class Jeu {
     }
 
     public void nouvellePartie(int[] taille) {
+        verifierConfiguration();
         try {
             int rang = 1;
             AtomicReference<String> nouveauNom = new AtomicReference<>("Partie " + rang);
@@ -132,6 +135,7 @@ public class Jeu {
                             typesTransports,
                             typeArmees,
                             partieEnCours.getMonde().getRegion(obtenirIndexCapitaleCivilisation(alias)));
+                    civilisation.getResultatsDeCivilisation().addAll(obtenirResultatsCivilisation(alias));
 
                     List<Unite> unites = typesUnites.stream()
                             .flatMap(type -> IntStream.range(0, type.getMaximum())
@@ -161,8 +165,8 @@ public class Jeu {
 
             jabm.persister(uuidFichier.toString(), partieEnCours);
 
-            changementsParties.forEach(changement -> changement.traiter(partieEnCours));
             selection = null;
+            changementsParties.forEach(changement -> changement.traiter(partieEnCours));
         } catch (IOException | JaoExecutionException | JaoParseException e) {
             LOGGER.error("Impossible de créer une nouvelle partie.", e);
         }
@@ -216,7 +220,9 @@ public class Jeu {
                     obtenirDesignationType(alias, NOM_GROUPE_TYPES_UNITES, type),
                     obtenirMaximumType(alias, NOM_GROUPE_TYPES_UNITES, type),
                     obtenirNombreType(alias, NOM_GROUPE_TYPES_UNITES, type, "vie"),
-                    obtenirNombreType(alias, NOM_GROUPE_TYPES_UNITES, type, "force"));
+                    obtenirNombreType(alias, NOM_GROUPE_TYPES_UNITES, type, "force"),
+                    obtenirNombreType(alias, NOM_GROUPE_TYPES_UNITES, type, "coutAffectation"),
+                    obtenirProprieteType(alias, NOM_GROUPE_TYPES_UNITES, type, "typeUniteRequis"));
             partieEnCours.ajouterEnfant(typeUnite);
             return Optional.of(typeUnite);
         } catch (JaoExecutionException | JaoParseException e) {
@@ -259,6 +265,64 @@ public class Jeu {
 
     private String obtenirProprieteCivilisation(String alias, String nom) {
         return proprietes.getProperty(MessageFormat.format("application.jeu.civilisations.{0}.{1}", alias, nom));
+    }
+
+    private Set<Integer> obtenirResultatsCivilisation(String alias) {
+        String resultats = obtenirProprieteCivilisation(alias, "resultatsDe");
+        if (resultats == null || resultats.isBlank()) {
+            throw new IllegalArgumentException(MessageFormat.format("Résultats du dé manquants pour la civilisation {0}.", alias));
+        }
+        Set<Integer> valeurs = new HashSet<>();
+        for (String resultat : resultats.split(";", -1)) {
+            int valeur;
+            try {
+                valeur = Integer.parseInt(resultat.trim());
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException(MessageFormat.format("Résultat du dé invalide pour la civilisation {0} : {1}", alias, resultat), e);
+            }
+            if (valeur < 1 || valeur > 6 || !valeurs.add(valeur)) {
+                throw new IllegalArgumentException(MessageFormat.format("Résultat du dé invalide ou répété pour la civilisation {0} : {1}", alias, valeur));
+            }
+        }
+        return valeurs;
+    }
+
+    private void verifierConfiguration() {
+        Set<Integer> resultats = new HashSet<>();
+        Set<String> noms = new HashSet<>();
+        Set<String> aliasUniques = new HashSet<>();
+        for (String alias : aliass) {
+            if (alias.isBlank() || !aliasUniques.add(alias)) {
+                throw new IllegalArgumentException(MessageFormat.format("Alias de civilisation vide ou répété : {0}", alias));
+            }
+            String nom = obtenirProprieteCivilisation(alias, "nom");
+            if (nom == null || nom.isBlank() || !noms.add(nom)) {
+                throw new IllegalArgumentException(MessageFormat.format("Nom de civilisation manquant ou répété pour {0}.", alias));
+            }
+            for (int resultat : obtenirResultatsCivilisation(alias)) {
+                if (!resultats.add(resultat)) {
+                    throw new IllegalArgumentException(MessageFormat.format("Résultat du dé attribué à plusieurs civilisations : {0}", resultat));
+                }
+            }
+            List<String> types = fluxTypes(alias, NOM_GROUPE_TYPES_UNITES).toList();
+            for (String type : types) {
+                String cout = obtenirProprieteType(alias, NOM_GROUPE_TYPES_UNITES, type, "coutAffectation");
+                try {
+                    if (cout == null || Integer.parseInt(cout) < 0) {
+                        throw new IllegalArgumentException(MessageFormat.format("Coût d''affectation invalide pour {0}.{1} : {2}", alias, type, cout));
+                    }
+                } catch (NumberFormatException e) {
+                    throw new IllegalArgumentException(MessageFormat.format("Coût d''affectation invalide pour {0}.{1} : {2}", alias, type, cout), e);
+                }
+                String requis = obtenirProprieteType(alias, NOM_GROUPE_TYPES_UNITES, type, "typeUniteRequis");
+                if (requis != null && !types.contains(requis)) {
+                    throw new IllegalArgumentException(MessageFormat.format("Type d''unité requis inconnu pour {0}.{1} : {2}", alias, type, requis));
+                }
+            }
+        }
+        if (resultats.size() != 6) {
+            throw new IllegalArgumentException("Chaque résultat du dé de civilisation de 1 à 6 doit être attribué.");
+        }
     }
 
     private Integer[] obtenirIndexCapitaleCivilisation(String alias) {
@@ -312,6 +376,7 @@ public class Jeu {
     public void demarrerPartie(UUID uuidFichier) {
         try {
             partieEnCours = jabm.partie(uuidFichier);
+            selection = null;
             changementsParties.forEach(changement -> changement.traiter(partieEnCours));
         } catch (IOException | JaoExecutionException | JaoParseException e) {
             LOGGER.error(MessageFormat.format("Impossible de démarrer la partie {0}.", uuidFichier), e);
@@ -319,16 +384,78 @@ public class Jeu {
     }
 
     public void lancerDes() {
+        Objects.requireNonNull(partieEnCours, "Aucune partie n'est en cours.");
         partieEnCours.getDesCivilisation().lancer();
-        changementsDesCivilisation.forEach(changement -> changement.traiter(partieEnCours.getDesCivilisation()));
         partieEnCours.getDesActions().lancer();
-        if (partieEnCours.getDesCivilisation().getValeur() == 6) {
+        if (partieEnCours.getDesCivilisation().getValeur() >= 5) {
             partieEnCours.getDesActions().exploser();
         }
+        partieEnCours.setPointsAction(partieEnCours.getDesActions().getValeur());
+        if (selection != null) {
+            deselectionner();
+        }
+        changementsDesCivilisation.forEach(changement -> changement.traiter(partieEnCours.getDesCivilisation()));
         changementsDesActions.forEach(changement -> changement.traiter(partieEnCours.getDesActions()));
+        notifierPointsAction();
+    }
+
+    private boolean autoriser(Civilisation civilisation, CoutAction action) {
+        return autoriser(civilisation, action.getPointsAction());
+    }
+
+    private boolean autoriser(Civilisation civilisation, int cout) {
+        if (partieEnCours == null || partieEnCours.getDesCivilisation().getValeur() == null) {
+            LOGGER.info("Action impossible avant le premier lancer des dés.");
+            return false;
+        }
+        int valeur = partieEnCours.getDesCivilisation().getValeur();
+        if (civilisation == null || partieEnCours.getCivilisations().stream().noneMatch(element -> element == civilisation)
+                || !civilisation.getResultatsDeCivilisation().contains(valeur)) {
+            LOGGER.info("Action impossible pour une civilisation inactive.");
+            return false;
+        }
+        if (partieEnCours.getPointsAction() < cout) {
+            LOGGER.info(MessageFormat.format("Points d''action insuffisants : {0} nécessaires.", cout));
+            return false;
+        }
+        return true;
+    }
+
+    private void debiter(CoutAction action) {
+        debiter(action.getPointsAction());
+    }
+
+    private void debiter(int cout) {
+        if (cout != 0) {
+            partieEnCours.setPointsAction(partieEnCours.getPointsAction() - cout);
+            notifierPointsAction();
+        }
+    }
+
+    private void notifierPointsAction() {
+        changementsPointsAction.forEach(changement -> changement.traiter(partieEnCours.getPointsAction()));
     }
 
     public <T extends Type> void deployer(Civilisation civilisation, T type) {
+        Objects.requireNonNull(civilisation);
+        Objects.requireNonNull(type);
+        if (!autoriser(civilisation, CoutAction.DEPLOIEMENT)) {
+            return;
+        }
+        boolean typeAutorise = switch (type) {
+            case TypeArmee typeArmee -> civilisation.getTypeArmees().stream().anyMatch(element -> element == typeArmee);
+            case TypeTransport typeTransport ->
+                    civilisation.getTypesTransports().stream().anyMatch(element -> element == typeTransport);
+            default -> false;
+        };
+        if (!typeAutorise) {
+            LOGGER.info(MessageFormat.format("Type de déploiement non disponible pour la civilisation {0}.", civilisation.getNom()));
+            return;
+        }
+        if (type instanceof TypeArmee && civilisation.getArmees().stream().anyMatch(armee -> armee.getUnites().isEmpty())) {
+            LOGGER.info(MessageFormat.format("Une armée vide existe déjà pour {0}.", civilisation.getNom()));
+            return;
+        }
         try {
             if (civilisation.getTangible(type).stream().filter(transport -> transport.getType() == type).count() < type.getMaximum()) {
                 Region region = civilisation.getCapitale();
@@ -351,7 +478,11 @@ public class Jeu {
                         default ->
                                 throw new IllegalStateException(MessageFormat.format("Le type {0} ne peut être déployé", type));
                     }
+                } else {
+                    LOGGER.info(MessageFormat.format("Déploiement impossible : la civilisation {0} n''a pas de capitale.", civilisation.getNom()));
                 }
+            } else {
+                LOGGER.info(MessageFormat.format("Déploiement impossible : la limite du type {0} est atteinte.", type.getNom()));
             }
         } catch (JaoExecutionException | JaoParseException e) {
             LOGGER.error("Impossible de déployer une armée", e);
@@ -359,22 +490,43 @@ public class Jeu {
     }
 
     public void rattacher(Civilisation civilisation, Armee armee, TypeUnite type) {
+        Objects.requireNonNull(civilisation);
+        Objects.requireNonNull(armee);
+        Objects.requireNonNull(type);
+        int cout = Objects.requireNonNull(type.getCoutAffectation(), "Le coût d'affectation du type d'unité est absent.");
+        if (!autoriser(civilisation, cout)) {
+            return;
+        }
+        if (armee.getOrigine() != civilisation || civilisation.getArmees().stream().noneMatch(element -> element == armee)
+                || civilisation.getTypesUnites().stream().noneMatch(element -> element == type)
+                || civilisation.getCapitale() == null
+                || !civilisation.getCapitale().getArmees().contains(armee)
+                || (type.getTypeUniteRequis() != null && armee.getUnites().stream()
+                .noneMatch(unite -> type.getTypeUniteRequis().equals(unite.getType().getNom())))) {
+            LOGGER.info("Affectation impossible dans cette armée.");
+            return;
+        }
         civilisation.getReserve()
                 .getUnites()
                 .stream()
                 .filter(unite -> unite.getType() == type)
                 .findFirst()
-                .ifPresent(unite -> {
+                .ifPresentOrElse(unite -> {
                     try {
+                        int force = armee.getUnites().stream().mapToInt(element -> element.getType().getForce()).sum()
+                                + unite.getType().getForce();
+                        List<Des> nouveauxDes = new ArrayList<>();
+                        while (force >= (armee.getDesDegats().size() + nouveauxDes.size() + 1) * 10) {
+                            nouveauxDes.add(jabm.creerDesDegats());
+                        }
                         civilisation.getReserve().getUnites().remove(unite);
                         armee.getUnites().add(unite);
-                        while (armee.getUnites().stream().mapToInt(element -> element.getType().getForce()).sum() >= (armee.getDesDegats().size() + 1) * 10) {
-                            armee.getDesDegats().add(jabm.creerDesDegats());
-                        }
+                        armee.getDesDegats().addAll(nouveauxDes);
+                        debiter(cout);
                     } catch (JaoExecutionException | JaoParseException e) {
                         LOGGER.error("Impossible d'ajouter un dés de dégâts", e);
                     }
-                });
+                }, () -> LOGGER.info(MessageFormat.format("Aucune unité de type {0} n''est disponible dans la réserve.", type.getNom())));
     }
 
     public void amorcer(Civilisation civilisation) {
@@ -395,8 +547,9 @@ public class Jeu {
     }
 
     public void deselectionner() {
-        changementsDeselection.forEach(changement -> changement.traiter(selection));
+        Tangible<? extends Type> ancienneSelection = selection;
         selection = null;
+        changementsDeselection.forEach(changement -> changement.traiter(ancienneSelection));
     }
 
     public void deplacer(Integer ligne, Integer colonne) {
@@ -424,6 +577,9 @@ public class Jeu {
     }
 
     private void deplacerArmee(Armee armee, Integer ligne, Integer colonne) {
+        if (!autoriser(armee.getOrigine(), CoutAction.DEPLACEMENT)) {
+            return;
+        }
         if (armee.getUnites().isEmpty()) {
             return;
         }
@@ -433,13 +589,14 @@ public class Jeu {
                     .anyMatch(typeRegion -> cible.getTypes().contains(typeRegion))) && distance(source, ligne, colonne) == 1) {
                 source.getArmees().remove(armee);
                 cible.getArmees().add(armee);
+                debiter(CoutAction.DEPLACEMENT);
                 changementsDeplacement.forEach(changement -> changement.traiter(selection, cible));
             }
         });
     }
 
     private void deplacerTransport(Transport transport, Integer ligne, Integer colonne) {
-        if (transport.getArmees().stream().allMatch(armee -> armee.getUnites().isEmpty())) {
+        if (!autoriser(transport.getOrigine(), CoutAction.DEPLACEMENT)) {
             return;
         }
         emplacement(transport).ifPresent(source -> {
@@ -448,6 +605,7 @@ public class Jeu {
                     .anyMatch(typeRegion -> cible.getTypes().contains(typeRegion)) && distance(source, ligne, colonne) == 1) {
                 source.getTransports().remove(transport);
                 cible.getTransports().add(transport);
+                debiter(CoutAction.DEPLACEMENT);
                 changementsDeplacement.forEach(changement -> changement.traiter(selection, cible));
             }
         });
@@ -459,59 +617,16 @@ public class Jeu {
 
     public <T extends Type> void attaquer(Tangible<T> cible) {
         Objects.requireNonNull(cible);
-        if (selection == null || selection == cible) {
-            return;
-        }
-
-        boolean memeRegion = emplacement(selection)
-                .flatMap(regionSelection -> emplacement(cible).map(regionCible -> distance(regionSelection, regionCible.ligne(), regionCible.colonne()) == 0))
-                .orElse(false);
-        if (!memeRegion) {
-            return;
-        }
-
-        switch (selection.getType()) {
-            case TypeArmee _ -> {
-                if (cible.getType() instanceof TypeArmee) {
-                    attaquer((Armee) selection, (Armee) cible);
-                } else if (cible.getType() instanceof TypeTransport) {
-                    attaquer((Armee) selection, (Transport) cible);
-                }
-            }
-            case TypeTransport _ -> {
-                if (cible.getType() instanceof TypeArmee) {
-                    attaquer((Transport) selection, (Armee) cible);
-                } else if (cible.getType() instanceof TypeTransport) {
-                    attaquer((Transport) selection, (Transport) cible);
-                }
-            }
-            default ->
-                    throw new IllegalStateException(MessageFormat.format("Le type {0} ne peut pas attaquer", selection.getType()));
-        }
-
-        changementsAttaque.forEach(changement -> changement.traiter(selection, cible));
-    }
-
-    private void attaquer(Armee attaquent, Armee defenseur) {
-
-    }
-
-    private void attaquer(Armee attaquent, Transport defenseur) {
-
-    }
-
-    private void attaquer(Transport attaquent, Armee defenseur) {
-
-    }
-
-    private void attaquer(Transport attaquent, Transport defenseur) {
-
+        LOGGER.info("L'attaque d'une armée ou d'un transport n'est pas encore implémentée.");
     }
 
     public void embarquer(Transport transport) {
         Objects.requireNonNull(transport);
         if (selection != null && selection.getType() instanceof TypeArmee) {
             Armee armee = (Armee) selection;
+            if (!autoriser(armee.getOrigine(), CoutAction.EMBARQUEMENT)) {
+                return;
+            }
             if (!armee.getUnites().isEmpty() && armee.getOrigine().getTransports().contains(transport)) {
                 partieEnCours.getMonde()
                         .fluxRegions()
@@ -520,6 +635,7 @@ public class Jeu {
                         .ifPresent(region -> {
                             region.getArmees().remove(armee);
                             transport.getArmees().add(armee);
+                            debiter(CoutAction.EMBARQUEMENT);
                             changementsEmbarquement.forEach(changement -> changement.traiter(armee, transport, region));
                         });
             }
@@ -528,6 +644,9 @@ public class Jeu {
 
     public void debarquer(Armee armee) {
         Objects.requireNonNull(armee);
+        if (!autoriser(armee.getOrigine(), CoutAction.DEBARQUEMENT)) {
+            return;
+        }
         armee.getOrigine()
                 .getTransports()
                 .stream()
@@ -538,6 +657,7 @@ public class Jeu {
                             .anyMatch(typeRegion -> cible.getTypes().contains(typeRegion)))) {
                         transport.getArmees().remove(armee);
                         cible.getArmees().add(armee);
+                        debiter(CoutAction.DEBARQUEMENT);
                         changementsDebarquement.forEach(changement -> changement.traiter(armee, transport, cible));
                     }
                 }));
@@ -545,9 +665,7 @@ public class Jeu {
 
     public void attaquer(Civilisation civilisation) {
         Objects.requireNonNull(civilisation);
-        if (selection != null) {
-            changementsAttaqueCivilisation.forEach(changement -> changement.traiter(selection, civilisation));
-        }
+        LOGGER.info("L'attaque d'une civilisation n'est pas encore implémentée.");
     }
 
     public void sauvegarder() {
@@ -568,6 +686,10 @@ public class Jeu {
 
     public void souscription(ChangementDesActions changement) {
         changementsDesActions.add(changement);
+    }
+
+    public void souscription(ChangementPointsAction changement) {
+        changementsPointsAction.add(changement);
     }
 
     public void souscription(ChangementDeploiement changement) {

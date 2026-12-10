@@ -10,6 +10,8 @@ public class TypeUniteDto extends TypeDto {
     private List<ReferenceDto<PartieDto, Partie, PartieJao>> praticables;
     private Integer constitution;
     private Integer force;
+    private Integer coutAffectation;
+    private String typeUniteRequis;
 
     public List<ReferenceDto<PartieDto, Partie, PartieJao>> getPraticables() {
         return praticables;
@@ -33,5 +35,21 @@ public class TypeUniteDto extends TypeDto {
 
     public void setForce(Integer force) {
         this.force = force;
+    }
+
+    public Integer getCoutAffectation() {
+        return coutAffectation;
+    }
+
+    public void setCoutAffectation(Integer coutAffectation) {
+        this.coutAffectation = coutAffectation;
+    }
+
+    public String getTypeUniteRequis() {
+        return typeUniteRequis;
+    }
+
+    public void setTypeUniteRequis(String typeUniteRequis) {
+        this.typeUniteRequis = typeUniteRequis;
     }
 }

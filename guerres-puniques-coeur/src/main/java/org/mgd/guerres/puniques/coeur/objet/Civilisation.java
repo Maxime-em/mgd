@@ -16,6 +16,7 @@ public class Civilisation extends Jo implements Comparable<Civilisation> {
     private final Set<TypeArmee> typeArmees = new TreeSet<>();
     private final Set<Transport> transports = new TreeSet<>();
     private final Set<Armee> armees = new TreeSet<>();
+    private final Set<Integer> resultatsDeCivilisation = new TreeSet<>();
     private String nom;
     private Reserve reserve;
     private Region capitale;
@@ -50,6 +51,10 @@ public class Civilisation extends Jo implements Comparable<Civilisation> {
         return armees;
     }
 
+    public Set<Integer> getResultatsDeCivilisation() {
+        return resultatsDeCivilisation;
+    }
+
     public String getNom() {
         return nom;
     }
@@ -78,7 +83,7 @@ public class Civilisation extends Jo implements Comparable<Civilisation> {
     public boolean idem(Object objet) {
         if (this == objet) return true;
         if (!(objet instanceof Civilisation civilisation)) return false;
-        return nom.equals(civilisation.nom);
+        return nom.equals(civilisation.nom) && resultatsDeCivilisation.equals(civilisation.resultatsDeCivilisation);
     }
 
     @Override

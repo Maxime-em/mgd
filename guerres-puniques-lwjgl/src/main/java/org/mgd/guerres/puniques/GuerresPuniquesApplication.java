@@ -87,7 +87,7 @@ public class GuerresPuniquesApplication extends Application {
     private Menu menu;
     private Barre<UUID> barreGenerale;
     private Informations informationsDesCivilisation;
-    private Informations informationDesActions;
+    private Informations informationPointsAction;
     private Partie partie;
 
     protected GuerresPuniquesApplication() throws LwjglException, IOException {
@@ -302,7 +302,7 @@ public class GuerresPuniquesApplication extends Application {
                     barre.afficher(civilisation.getNom());
                 });
                 informationsDesCivilisation.apparaitre();
-                informationDesActions.apparaitre();
+                informationPointsAction.apparaitre();
                 quadrillage.apparaitre();
                 menu.premierePage();
                 menu.disparaitre();
@@ -318,7 +318,7 @@ public class GuerresPuniquesApplication extends Application {
             quadrillage.desactiverJetons();
         });
         jeu.souscription((ChangementDesCivilisation) _ -> informationsDesCivilisation.afficher());
-        jeu.souscription((ChangementDesActions) _ -> informationDesActions.afficher());
+        jeu.souscription((ChangementPointsAction) _ -> informationPointsAction.afficher());
         jeu.souscription((ChangementDeploiement) this::deployer);
         jeu.souscription((ChangementDeplacement) this::deplacer);
         jeu.souscription((ChangementSelection) this::selectionner);
@@ -511,7 +511,7 @@ public class GuerresPuniquesApplication extends Application {
         construireBarreActions();
         configurerBarresActions();
         construireDesCivilisation();
-        construireDesActions();
+        construirePointsAction();
     }
 
     private void construireImages(Civilisation civilisation) {
@@ -658,13 +658,13 @@ public class GuerresPuniquesApplication extends Application {
         informationsDesCivilisation.afficher();
     }
 
-    private void construireDesActions() throws LwjglException {
-        informationDesActions = new Informations(fenetre, fenetre.largeur() - 110, fenetre.hauteur() - 110, 100, 100);
-        informationDesActions.ajouter(creerValeurDes(fenetre,
-                informationDesActions,
+    private void construirePointsAction() throws LwjglException {
+        informationPointsAction = new Informations(fenetre, fenetre.largeur() - 110, fenetre.hauteur() - 110, 100, 100);
+        informationPointsAction.ajouter(creerValeurDes(fenetre,
+                informationPointsAction,
                 obtenirPolice(fenetre.contexteNvg(), POLICE_DEFAUT),
-                () -> partie.getDesActions().getValeur() != null ? partie.getDesActions().getValeur().toString() : ""));
-        informationDesActions.afficher();
+                () -> Integer.toString(partie.getPointsAction())));
+        informationPointsAction.afficher();
     }
 
     private String identifiantImageCite(Civilisation civilisation) {

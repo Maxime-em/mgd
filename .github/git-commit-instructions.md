@@ -6,7 +6,7 @@
 - Respecter la structure suivante :
     - une première ligne courte (72 caractères maximum) résumant le changement principal ;
     - une ligne vide ;
-    - une liste à puces décrivant chaque modification, regroupée par fichier ou par composant.
+    - une liste à puces décrivant chaque modification, regroupée par fonctionnalité.
 - Mentionner explicitement les suppressions de code ayant un impact fonctionnel (appels de méthode, navigation, routage,
   souscriptions, logique métier),
   en précisant la méthode concernée (ex. `Composant.methode`).

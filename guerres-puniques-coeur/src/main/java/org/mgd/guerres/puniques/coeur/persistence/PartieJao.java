@@ -20,6 +20,7 @@ public class PartieJao extends Jao<PartieDto, Partie> {
         partieDto.setCivilisations(new CivilisationJao().decharger(partie.getCivilisations()));
         partieDto.setDesCivilisation(new DesJao().decharger(partie.getDesCivilisation()));
         partieDto.setDesActions(new DesJao().decharger(partie.getDesActions()));
+        partieDto.setPointsAction(partie.getPointsAction());
 
         return partieDto;
     }
@@ -31,6 +32,7 @@ public class PartieJao extends Jao<PartieDto, Partie> {
         partie.setMonde(new MondeJao().charger(dto.getMonde(), partie));
         partie.setDesCivilisation(new DesJao().charger(dto.getDesCivilisation(), partie));
         partie.setDesActions(new DesJao().charger(dto.getDesActions(), partie));
+        partie.setPointsAction(dto.getPointsAction());
     }
 
     @Override
@@ -41,5 +43,6 @@ public class PartieJao extends Jao<PartieDto, Partie> {
         cible.setMonde(new MondeJao().dupliquer(source.getMonde()));
         cible.setDesCivilisation((new DesJao().dupliquer(source.getDesCivilisation())));
         cible.setDesActions(new DesJao().dupliquer(source.getDesActions()));
+        cible.setPointsAction(source.getPointsAction());
     }
 }

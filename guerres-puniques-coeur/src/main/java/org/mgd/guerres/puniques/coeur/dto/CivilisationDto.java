@@ -14,6 +14,7 @@ public class CivilisationDto extends Dto {
     private List<TransportDto> transports;
     private List<ArmeeDto> armees;
     private String nom;
+    private List<Integer> resultatsDeCivilisation;
     private ReserveDto reserve;
     private ReferenceDto<PartieDto, Partie, PartieJao> capitale;
 
@@ -63,6 +64,14 @@ public class CivilisationDto extends Dto {
 
     public void setNom(String nom) {
         this.nom = nom;
+    }
+
+    public List<Integer> getResultatsDeCivilisation() {
+        return resultatsDeCivilisation;
+    }
+
+    public void setResultatsDeCivilisation(List<Integer> resultatsDeCivilisation) {
+        this.resultatsDeCivilisation = resultatsDeCivilisation;
     }
 
     public ReserveDto getReserve() {
