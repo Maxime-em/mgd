@@ -553,7 +553,8 @@ public class GuerresPuniquesApplication extends Application {
                 tailleQuadrillage,
                 tailleJetons,
                 new float[]{-tailleQuadrillage[1] / 2f, -tailleQuadrillage[0] / 2f, PROFONDEUR},
-                Map.of(EtatVisuel.PSEUDO_BASE, cheminMonde.resolve("monde.png")));
+                Map.of(EtatVisuel.PSEUDO_BASE, cheminMonde.resolve("monde.png")),
+                true);
         cases.ajouter(quadrillage.casesParIndex());
 
         for (Region region : jeu.regionsOccuper()) {

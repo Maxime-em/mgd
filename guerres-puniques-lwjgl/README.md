@@ -14,6 +14,7 @@ uniquement dans l'interface.
 
 - Créer une partie, charger une partie enregistrée et demander sa sauvegarde depuis le menu.
 - Afficher la carte, les régions occupées, les jetons et les barres d'actions des civilisations.
+- Repérer les jetons survolés par un entourage cyan et les jetons sélectionnés par un entourage jaune, prioritaire.
 - Sélectionner une civilisation, une armée ou un transport ; consulter les informations et actions associées.
 - Déployer des armées et des transports, puis ajouter aux armées des unités issues de la réserve.
 - Déplacer un objet sélectionné en choisissant une case de la carte, selon les règles de terrain et de distance du
@@ -66,6 +67,8 @@ Les fichiers distribués se trouvent dans `src/conf` :
   travail.
 - `textures` contient les images de la carte, des civilisations et des objets, ainsi que les cartes CSV des types et
   alignements des régions. `ombrages` contient les shaders utilisés pour les cases et les jetons.
+  Les couleurs des entourages sont définies dans les shaders `entourage-jeton`. Une configuration existante doit
+  déclarer les programmes `entourage-jeton:survoler` et `entourage-jeton:activer`.
 
 La propriété système `application.configuration` peut désigner directement le fichier de configuration ou un dossier
 contenant `configuration.properties`. Sans cette propriété, l'application recherche ce fichier dans le répertoire

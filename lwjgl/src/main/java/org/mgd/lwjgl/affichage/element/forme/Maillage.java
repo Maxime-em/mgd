@@ -15,6 +15,7 @@ import org.mgd.lwjgl.interne.GestionnaireOmbrages;
 
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
+import java.text.MessageFormat;
 import java.util.*;
 
 import static org.lwjgl.opengl.GL30.*;
@@ -193,6 +194,22 @@ public abstract class Maillage extends ObjetAffichable {
             glDrawElements(GL_TRIANGLES, taille, GL_UNSIGNED_INT, 0);
             glBindVertexArray(0);
         }
+    }
+
+    public void produireEntourage(Maillage cible) {
+        if (!cible.visible() || (!cible.active() && !cible.survole())) {
+            return;
+        }
+        String pseudo = cible.active() ? EtatVisuel.PSEUDO_ACTIVER : EtatVisuel.PSEUDO_SURVOLE;
+        Programme programme = GestionnaireOmbrages.programmes(nom).get(pseudo);
+        if (programme == null) {
+            throw new IllegalStateException(MessageFormat.format("Programme d''ombrage manquant pour {0}:{1}.", nom, pseudo));
+        }
+        GestionnaireOmbrages.configurer("deplacement", cible.deplacement);
+        GestionnaireOmbrages.utiliser(programme);
+        glBindVertexArray(vecteurs);
+        glDrawElements(GL_TRIANGLES, taille, GL_UNSIGNED_INT, 0);
+        glBindVertexArray(0);
     }
 
     public void deplacer(float[] position, long duree) {

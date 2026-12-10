@@ -17,6 +17,7 @@ import java.util.*;
 
 public abstract class GroupeFormes<G> extends ObjetAffichable {
     protected final Map<G, List<Maillage>> groupes;
+    private final Map<Maillage, Maillage> entourages;
     private final Matrice<Float> transformation;
     private final LinkedList<G> ordre;
     private final String nom;
@@ -35,6 +36,7 @@ public abstract class GroupeFormes<G> extends ObjetAffichable {
         this.transformation = Matrice.transformation(translation, agrandissement, rotation);
         this.ordre = new LinkedList<>();
         this.groupes = new HashMap<>();
+        this.entourages = new HashMap<>();
         this.formesSurvoles = new ArrayList<>();
 
         if (!textures.isEmpty()) {
@@ -81,11 +83,25 @@ public abstract class GroupeFormes<G> extends ObjetAffichable {
     @Override
     public void produire(long tempsEcouleMs, Vue vue) {
         GestionnaireOmbrages.configurer("transformation", transformation);
-        ordre.forEach(groupe -> groupes.get(groupe).forEach(forme -> forme.produire(tempsEcouleMs, vue)));
+        ordre.forEach(groupe -> groupes.get(groupe).forEach(forme -> {
+            Maillage entourage = entourages.get(forme);
+            if (entourage != null) {
+                entourage.produireEntourage(forme);
+            }
+            forme.produire(tempsEcouleMs, vue);
+        }));
     }
 
     public void nettoyer() {
         ordre.forEach(groupe -> groupes.get(groupe).forEach(Maillage::nettoyer));
+        entourages.values().forEach(Maillage::nettoyer);
+        entourages.clear();
+    }
+
+    protected void ajouterEntourage(Maillage forme, Maillage entourage) {
+        if (entourages.putIfAbsent(forme, entourage) != null) {
+            throw new IllegalStateException("Un entourage existe déjà pour ce maillage.");
+        }
     }
 
     public void ajouter(G groupe, Maillage maillage) {

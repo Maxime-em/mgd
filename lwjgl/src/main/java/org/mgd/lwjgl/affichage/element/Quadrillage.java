@@ -1,9 +1,12 @@
 package org.mgd.lwjgl.affichage.element;
 
+import org.mgd.lwjgl.EtatVisuel;
 import org.mgd.lwjgl.Fenetre;
+import org.mgd.lwjgl.affichage.element.forme.EntourageJeton;
 import org.mgd.lwjgl.affichage.element.forme.Maillage;
 import org.mgd.lwjgl.affichage.element.forme.Quadrilatere;
 import org.mgd.lwjgl.exception.LwjglException;
+import org.mgd.lwjgl.interne.GestionnaireOmbrages;
 import org.mgd.utilitaire.Flux;
 
 import java.nio.file.Path;
@@ -35,15 +38,17 @@ public class Quadrillage extends GroupeFormes<String> {
     private final int nombreColonnesJetons;
     private final Map<CoordonneeCase, Maillage> casesParIndex;
     private final Map<Maillage, CoordonneeCase> indexParJetons;
+    private final boolean entourerJetons;
 
-    public Quadrillage(Fenetre parent, int[] tailleQuadrillage, int[] tailleJetons, float[] translation, Map<String, Path> textures) throws LwjglException {
+    public Quadrillage(Fenetre parent, int[] tailleQuadrillage, int[] tailleJetons, float[] translation, Map<String, Path> textures, boolean entourerJetons) throws LwjglException {
         super(parent,
                 "quadrillage",
                 -1,
-                verifierDimensions(tailleQuadrillage, tailleJetons, translation),
+                verifierDimensions(tailleQuadrillage, tailleJetons, translation, entourerJetons),
                 new float[]{1f, 1f, 1f},
                 new float[]{0f, 0f, 0f},
                 textures);
+        this.entourerJetons = entourerJetons;
         this.largeurCarte = tailleQuadrillage[2];
         this.largeurJeton = tailleJetons[2];
         this.hauteurJeton = tailleJetons[3];
@@ -80,7 +85,7 @@ public class Quadrillage extends GroupeFormes<String> {
         return MessageFormat.format("{0}-{1}-{2}", GROUPE_JETONS, ligneCase, colonneCase);
     }
 
-    private static float[] verifierDimensions(int[] tailleQuadrillage, int[] tailleJetons, float[] translation) {
+    private static float[] verifierDimensions(int[] tailleQuadrillage, int[] tailleJetons, float[] translation, boolean entourerJetons) {
         if (tailleQuadrillage == null || tailleQuadrillage.length < 4
                 || tailleJetons == null || tailleJetons.length < 4) {
             throw new IllegalArgumentException("Les dimensions du quadrillage et des jetons doivent contenir quatre valeurs.");
@@ -96,6 +101,10 @@ public class Quadrillage extends GroupeFormes<String> {
         long hauteurTotale = (long) tailleJetons[0] * tailleJetons[3];
         if (largeurTotale > Integer.MAX_VALUE || hauteurTotale > Integer.MAX_VALUE) {
             throw new IllegalArgumentException("Les dimensions calculées du quadrillage dépassent les limites autorisées.");
+        }
+        if (entourerJetons && (!GestionnaireOmbrages.programmes("entourage-jeton").containsKey(EtatVisuel.PSEUDO_SURVOLE)
+                || !GestionnaireOmbrages.programmes("entourage-jeton").containsKey(EtatVisuel.PSEUDO_ACTIVER))) {
+            throw new IllegalStateException("Les programmes d'ombrage de survol et d'activation des entourages sont requis.");
         }
         return translation;
     }
@@ -150,6 +159,14 @@ public class Quadrillage extends GroupeFormes<String> {
                         (float) (largeurCarte + (colonneJeton + 1) * largeurJeton) / largeur, (float) ((ligneJeton + 1) * hauteurJeton) / hauteur
                 });
         jeton.apparaitre();
+        if (entourerJetons) {
+            try {
+                ajouterEntourage(jeton, new EntourageJeton(parent, this, nombreLignes - ligneCase - 1f, colonneCase));
+            } catch (RuntimeException | Error erreur) {
+                jeton.nettoyer();
+                throw erreur;
+            }
+        }
         String groupe = genererGroupeJetons(ligneCase, colonneCase);
         ajouter(groupe, jeton);
         placer(groupe, ligneCase, colonneCase);
