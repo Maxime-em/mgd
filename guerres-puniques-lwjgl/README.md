@@ -47,6 +47,9 @@ Les fichiers distribués se trouvent dans `src/conf` :
 - `configuration.properties` définit notamment la racine des ressources, les dimensions du quadrillage et des jetons,
   les cartes CSV, les civilisations, leurs types et les programmes d'ombrage. La propriété
   `application.jeu.quadrillage.taille` configure les dimensions du quadrillage.
+- `descriptions-actions.properties` contient les textes des actions et des informations associées. Il est lu en UTF-8
+  dans `application.racine` ; ses paramètres `{0}`, `{1}`, etc. suivent la syntaxe de `MessageFormat`, qui impose de
+  doubler les apostrophes. Chaque clé fournie est obligatoire.
 - `jab.properties` configure la persistance : les parties et leur registre sont stockés sous `base`, relativement au
   répertoire de travail, et la configuration fournie utilise une sauvegarde synchrone.
 - `log4j2.properties` configure les journaux, notamment `logs/guerres-puniques.log` relativement au répertoire de
