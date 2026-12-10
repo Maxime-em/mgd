@@ -621,6 +621,7 @@ public class GuerresPuniquesApplication extends Application {
         barreGenerale.ajouter(fenetre.uuid(), lancerDes);
 
         NVGPolice police = obtenirPolice(fenetre.contexteNvg(), POLICE_DEFAUT);
+        barreGenerale.informer(lancerDes, police, descriptionsActions::lancerDes, false);
         for (Civilisation civilisation : partie.getCivilisations()) {
             Barre<String> barreCivilisation = barresCivilisations.get(civilisation);
             Action<Civilisation> actionCivilisation = actionsCivilisations.identifiable(civilisation);

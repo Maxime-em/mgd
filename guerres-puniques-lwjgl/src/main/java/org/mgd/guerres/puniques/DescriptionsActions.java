@@ -20,7 +20,8 @@ final class DescriptionsActions {
         try (BufferedReader lecteur = Files.newBufferedReader(fichier, StandardCharsets.UTF_8)) {
             descriptions.load(lecteur);
         }
-        for (String cle : List.of("attaquer",
+        for (String cle : List.of("lancer.des",
+                "attaquer",
                 "embarquer",
                 "deployer.armee",
                 "deployer.transport",
@@ -40,6 +41,10 @@ final class DescriptionsActions {
                 throw new IllegalArgumentException(MessageFormat.format("Description {0} invalide dans {1}.", cle, fichier), e);
             }
         }
+    }
+
+    String lancerDes() {
+        return texte("lancer.des");
     }
 
     String attaquer() {
