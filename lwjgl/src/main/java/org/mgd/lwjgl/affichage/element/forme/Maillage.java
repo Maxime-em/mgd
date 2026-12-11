@@ -10,6 +10,7 @@ import org.mgd.lwjgl.affichage.ObjetAffichable;
 import org.mgd.lwjgl.affichage.element.GroupeFormes;
 import org.mgd.lwjgl.affichage.transition.Transition;
 import org.mgd.lwjgl.affichage.transition.TransitionTableauFlottants;
+import org.mgd.lwjgl.commun.LimitesEcran;
 import org.mgd.lwjgl.interne.ChargeurTextures;
 import org.mgd.lwjgl.interne.GestionnaireOmbrages;
 
@@ -33,6 +34,7 @@ public abstract class Maillage extends ObjetAffichable {
     private final Matrice<Float> boite;
     protected Contour contour;
     private boolean libere;
+    private boolean afficheSurCarte = true;
 
     protected Maillage(Fenetre parent, GroupeFormes<?> groupe, String nom, float[] positions, float[] boite, float[] textures, int[] indices) {
         super(parent, 0);
@@ -146,7 +148,7 @@ public abstract class Maillage extends ObjetAffichable {
 
     @Override
     public boolean survoler(Vue vue, EvenementSouris evenementSouris) {
-        survole = visible && evenementSouris.calcul() && contour.intersecter(evenementSouris.coordonneesVision());
+        survole = visible && afficheSurCarte && evenementSouris.calcul() && contour.intersecter(evenementSouris.coordonneesVision());
         return survole;
     }
 
@@ -161,7 +163,7 @@ public abstract class Maillage extends ObjetAffichable {
 
     @Override
     public void produire(long tempsEcouleMs, Vue vue) {
-        if (visible) {
+        if (visible && afficheSurCarte) {
             Optional<Integer> textureBase = ChargeurTextures.obtenir(groupe.identifiant(), EtatVisuel.PSEUDO_BASE);
             Optional<Integer> textureSurvole = ChargeurTextures.obtenir(groupe.identifiant(), EtatVisuel.PSEUDO_SURVOLE);
             Optional<Integer> textureActiver = ChargeurTextures.obtenir(groupe.identifiant(), EtatVisuel.PSEUDO_ACTIVER);
@@ -197,7 +199,7 @@ public abstract class Maillage extends ObjetAffichable {
     }
 
     public void produireEntourage(Maillage cible) {
-        if (!cible.visible() || (!cible.active() && !cible.survole())) {
+        if (!cible.visible() || !cible.afficheSurCarte || (!cible.active() && !cible.survole())) {
             return;
         }
         String pseudo = cible.active() ? EtatVisuel.PSEUDO_ACTIVER : EtatVisuel.PSEUDO_SURVOLE;
@@ -225,13 +227,24 @@ public abstract class Maillage extends ObjetAffichable {
         deplacer(position, duree);
     }
 
+    public void afficherSurCarte(boolean afficher) {
+        afficheSurCarte = afficher;
+        if (!afficher) {
+            desurvoler();
+        }
+    }
+
+    public boolean afficheSurCarte() {
+        return afficheSurCarte;
+    }
+
     public void preparer(Vue vue) {
         // Coordonnées du contour de la forme dans le référentiel de la vision
         contour = new Contour(vue.matrice().multiplication(groupe.transformation()).multiplication(deplacement).multiplication(boite));
     }
 
-    public Matrice<Float> projeterPlanEcran() {
-        return contour.projeterPlanEcran();
+    public LimitesEcran limitesEcran(Projection projection, TransformationEcran transformation) {
+        return contour.limitesEcran(projection, transformation);
     }
 
     private class TransitionDeplacement extends TransitionTableauFlottants<Matrice<Float>> {

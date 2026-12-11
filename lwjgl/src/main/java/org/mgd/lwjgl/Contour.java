@@ -1,6 +1,7 @@
 package org.mgd.lwjgl;
 
 import org.mgd.commun.Matrice;
+import org.mgd.lwjgl.commun.LimitesEcran;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -111,14 +112,36 @@ public class Contour {
         });
     }
 
-    public Matrice<Float> projeterPlanEcran() {
-        return Matrice.identitef(4, plans.size() * 3).insererParLignes((ligne, colonne, _) -> {
-            if (ligne < 2) {
-                Float[] vecteur = plans.get(colonne / 3)[colonne % 3];
-                return -vecteur[ligne] / vecteur[2];
-            } else {
-                return -1f;
+    /**
+     * Projette le contour sans découper ses limites aux bords de l'écran.
+     *
+     * @return les limites projetées, ou {@code null} si un sommet est derrière la caméra,
+     * sur son plan ou ne peut pas être projeté avec des coordonnées finies
+     */
+    public LimitesEcran limitesEcran(Projection projection, TransformationEcran transformation) {
+        Matrice<Float> conversion = transformation.matrice().multiplication(projection.matrice());
+        float minX = Float.POSITIVE_INFINITY;
+        float minY = Float.POSITIVE_INFINITY;
+        float maxX = Float.NEGATIVE_INFINITY;
+        float maxY = Float.NEGATIVE_INFINITY;
+        for (Float[][] plan : plans) {
+            for (int i = 0; i < 3; i++) {
+                Float[] sommet = plan[i];
+                Float[] point = conversion.multiplication(Matrice.vecteur(new float[]{sommet[0], sommet[1], sommet[2]})).colonne(0);
+                if (!Float.isFinite(point[3]) || point[3] <= 0f) {
+                    return null;
+                }
+                float x = point[0] / point[3];
+                float y = point[1] / point[3];
+                if (!Float.isFinite(x) || !Float.isFinite(y)) {
+                    return null;
+                }
+                minX = Math.min(minX, x);
+                minY = Math.min(minY, y);
+                maxX = Math.max(maxX, x);
+                maxY = Math.max(maxY, y);
             }
-        });
+        }
+        return new LimitesEcran(minX, minY, maxX, maxY);
     }
 }

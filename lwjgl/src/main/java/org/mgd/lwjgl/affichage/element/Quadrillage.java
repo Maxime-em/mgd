@@ -12,19 +12,20 @@ import org.mgd.utilitaire.Flux;
 import java.nio.file.Path;
 import java.text.MessageFormat;
 import java.util.*;
-import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class Quadrillage extends GroupeFormes<String> {
     private static final String GROUPE_CASES = "cases";
     private static final String GROUPE_JETONS = "jetons";
+    public static final int NOMBRE_JETONS_VISIBLES = 4;
+    public static final int NOMBRE_JETONS_CASE_SURCHARGEE = 3;
     private static final Map<Long, Float[][]> COORDONNEES_CENTRES_GRAVITES_JETONS = Map.of(
             1L, new Float[][]{{0.5f, 0.5f}},
             2L, new Float[][]{{0.75f, 0.75f}, {0.25f, 0.25f}},
-            3L, new Float[][]{{0.75f, 0.384f}, {0.384f, 0.75f}, {0.25f, 0.25f}},
-            4L, new Float[][]{{0.75f, 0.25f}, {0.75f, 0.75f}, {0.25f, 0.75f}, {0.25f, 0.25f}},
-            5L, new Float[][]{{0.605f, 0.197f}, {0.797f, 0.526f}, {0.544f, 0.81f}, {0.196f, 0.658f}, {0.233f, 0.279f}}
+            3L, new Float[][]{{0.75f, 0.25f}, {0.75f, 0.75f}, {0.25f, 0.75f}},
+            4L, new Float[][]{{0.75f, 0.25f}, {0.75f, 0.75f}, {0.25f, 0.75f}, {0.25f, 0.25f}}
     );
 
     private final int largeurCarte;
@@ -39,6 +40,8 @@ public class Quadrillage extends GroupeFormes<String> {
     private final Map<CoordonneeCase, Maillage> casesParIndex;
     private final Map<Maillage, CoordonneeCase> indexParJetons;
     private final boolean entourerJetons;
+    private final Map<CoordonneeCase, List<EmplacementJetons>> emplacementsJetons = new HashMap<>();
+    private Function<Maillage, ?> categorieJeton = _ -> "";
 
     public Quadrillage(Fenetre parent, int[] tailleQuadrillage, int[] tailleJetons, float[] translation, Map<String, Path> textures, boolean entourerJetons) throws LwjglException {
         super(parent,
@@ -109,26 +112,64 @@ public class Quadrillage extends GroupeFormes<String> {
         return translation;
     }
 
-    public void placer(Integer ligneCase, Integer colonneCase) {
+    public void placerJetons(int ligneCase, int colonneCase) {
         verifierCoordonneesCase(ligneCase, colonneCase);
         placer(genererGroupeJetons(ligneCase, colonneCase), ligneCase, colonneCase);
     }
 
     private void placer(String groupe, Integer ligneCase, Integer colonneCase) {
         Optional.ofNullable(groupes.get(groupe)).ifPresent(_ -> {
-            long nombreFormes = fluxFormesAffichables(groupe).count();
-            if (nombreFormes > 0) {
-                Float[][] centres = COORDONNEES_CENTRES_GRAVITES_JETONS.get(Math.min(COORDONNEES_CENTRES_GRAVITES_JETONS.size(), nombreFormes));
-                AtomicInteger index = new AtomicInteger(0);
-                fluxFormesAffichables(groupe)
-                        .limit(centres.length)
-                        .forEach(forme -> {
-                            Float[] coordonnees = centres[index.getAndIncrement()];
-                            forme.repositionner(new float[]{colonneCase + coordonnees[0], nombreLignes - 1 - ligneCase + coordonnees[1], 0f}, 1_000);
-                        });
+            List<Maillage> jetons = fluxFormesAffichables(groupe).toList();
+            int individuels = Math.min(jetons.size(), NOMBRE_JETONS_VISIBLES);
+            Map<Object, List<Maillage>> masques = new LinkedHashMap<>();
+            if (jetons.size() > NOMBRE_JETONS_VISIBLES) {
+                individuels = NOMBRE_JETONS_CASE_SURCHARGEE;
+                while (true) {
+                    masques.clear();
+                    jetons.subList(individuels, jetons.size()).forEach(jeton ->
+                            masques.computeIfAbsent(categorieJeton.apply(jeton), _ -> new ArrayList<>()).add(jeton));
+                    if (individuels + masques.size() <= NOMBRE_JETONS_VISIBLES) {
+                        break;
+                    }
+                    if (individuels == 0) {
+                        throw new IllegalStateException("Trop de catégories de jetons pour les emplacements disponibles.");
+                    }
+                    individuels--;
+                }
+            }
+            List<EmplacementJetons> emplacements = new ArrayList<>();
+            for (int i = 0; i < individuels; i++) {
+                emplacements.add(new EmplacementJetons(List.of(jetons.get(i)), true, i));
+            }
+            for (List<Maillage> elements : masques.values()) {
+                emplacements.add(new EmplacementJetons(List.copyOf(elements), false, emplacements.size()));
+            }
+            emplacementsJetons.put(new CoordonneeCase(ligneCase, colonneCase), List.copyOf(emplacements));
+            if (!emplacements.isEmpty()) {
+                Float[][] centres = COORDONNEES_CENTRES_GRAVITES_JETONS.get((long) emplacements.size());
+                for (EmplacementJetons emplacement : emplacements) {
+                    Float[] coordonnees = centres[emplacement.index()];
+                    for (Maillage forme : emplacement.jetons()) {
+                        forme.afficherSurCarte(emplacement.individuel());
+                        forme.repositionner(new float[]{colonneCase + coordonnees[0], nombreLignes - 1 - ligneCase + coordonnees[1], 0f}, 1_000);
+                    }
+                }
             }
             fluxFormesInvisibles(groupe).forEach(forme -> forme.repositionner(new float[]{colonneCase + 0.5f, nombreLignes - 1 - ligneCase + 0.5f, 0f}, 1_000));
         });
+    }
+
+    public void categoriserJetons(Function<Maillage, ?> categorie) {
+        categorieJeton = Objects.requireNonNull(categorie);
+    }
+
+    public Map<CoordonneeCase, List<EmplacementJetons>> emplacementsJetons() {
+        return Collections.unmodifiableMap(emplacementsJetons);
+    }
+
+    public List<Maillage> jetonsVisibles(CoordonneeCase coordonnee) {
+        verifierCoordonneesCase(coordonnee.ligne(), coordonnee.colonne());
+        return fluxFormesAffichables(genererGroupeJetons(coordonnee.ligne(), coordonnee.colonne())).toList();
     }
 
     private Stream<Maillage> fluxFormesAffichables(String groupe) {
@@ -199,6 +240,33 @@ public class Quadrillage extends GroupeFormes<String> {
 
     public Map<CoordonneeCase, Maillage> casesParIndex() {
         return Collections.unmodifiableMap(new LinkedHashMap<>(casesParIndex));
+    }
+
+    public Map<CoordonneeCase, List<Maillage>> casesSurchargees() {
+        Map<CoordonneeCase, List<Maillage>> resultat = new LinkedHashMap<>();
+        indexParJetons.values().stream().distinct()
+                .sorted(Comparator.comparingInt(CoordonneeCase::ligne).thenComparingInt(CoordonneeCase::colonne))
+                .forEach(coordonnee -> {
+                    List<Maillage> jetons = jetonsVisibles(coordonnee);
+                    if (jetons.size() > NOMBRE_JETONS_VISIBLES) {
+                        resultat.put(coordonnee, jetons);
+                    }
+                });
+        return resultat;
+    }
+
+    public void mettreEnAvant(Maillage jeton) {
+        CoordonneeCase coordonnee = Objects.requireNonNull(indexParJetons.get(jeton), "Le jeton n'appartient pas à ce quadrillage.");
+        if (jeton.visible() && !jeton.afficheSurCarte()) {
+            String groupe = genererGroupeJetons(coordonnee.ligne(), coordonnee.colonne());
+            List<Maillage> jetons = groupes.get(groupe);
+            jetons.remove(jeton);
+            jetons.addFirst(jeton);
+            placer(groupe, coordonnee.ligne(), coordonnee.colonne());
+        }
+    }
+
+    public record EmplacementJetons(List<Maillage> jetons, boolean individuel, int index) {
     }
 
     private void verifierCoordonneesCase(Integer ligne, Integer colonne) {

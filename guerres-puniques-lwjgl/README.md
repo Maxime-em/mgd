@@ -15,6 +15,12 @@ uniquement dans l'interface.
 - Créer une partie, charger une partie enregistrée et demander sa sauvegarde depuis le menu.
 - Afficher la carte, les régions occupées, les jetons et les barres d'actions des civilisations.
 - Repérer les jetons survolés par un entourage cyan et les jetons sélectionnés par un entourage jaune, prioritaire.
+- Chaque jeton visible porte un indicateur `+1`. Sur une case surchargée, les jetons masqués sont regroupés par type :
+  `A+N` pour les armées et `T+N` pour les transports. Chaque indicateur donne accès uniquement aux jetons qu'il compte.
+  Le clic gauche choisit une sélection ; le clic droit choisit une action. Pour un transport chargé, le parcours donne
+  accès au transport et à ses armées embarquées. Les listes sont paginées et comportent une ligne « Fermer » ainsi
+  qu'une ligne « Précédent » lorsqu'un retour est possible. Le numéro et le résumé distinguent les jetons ; un jeton
+  masqué sélectionné est remis en avant. Zoomer si les indicateurs sont trop petits.
 - Sélectionner une civilisation, une armée ou un transport ; consulter les informations et actions associées.
 - Déployer des armées et des transports, puis ajouter aux armées des unités issues de la réserve.
 - Déplacer un objet sélectionné en choisissant une case de la carte, selon les règles de terrain et de distance du

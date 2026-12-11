@@ -80,8 +80,10 @@ public class GuerresPuniquesApplication extends Application {
     private final Identificateur<Transport, Maillage> jetonsTransports;
     private final Identificateur<CoordonneeCase, Maillage> cases;
     private final Map<Civilisation, Barre<String>> barresCivilisations;
-    private final Map<Armee, MenuContextuel> menusContextuelsArmees;
-    private final Map<Transport, MenuContextuel> menusContextuelsTransports;
+    private final Map<Armee, List<ActionTextuelle<?>>> commandesArmees;
+    private final Map<Transport, List<ActionTextuelle<?>>> commandesTransports;
+    private final Map<Maillage, Integer> numerosJetons = new HashMap<>();
+    private ListeJetonsCase navigationJetons;
     private Action<Void> lancerDes;
     private Action<Void> nouvellePartie;
     private Action<Void> sauvegarder;
@@ -156,8 +158,8 @@ public class GuerresPuniquesApplication extends Application {
             this.jetonsTransports = new Identificateur<>();
             this.cases = new Identificateur<>();
             this.barresCivilisations = new HashMap<>();
-            this.menusContextuelsArmees = new HashMap<>();
-            this.menusContextuelsTransports = new HashMap<>();
+            this.commandesArmees = new HashMap<>();
+            this.commandesTransports = new HashMap<>();
         } catch (Exception e) {
             throw new LwjglException(e);
         }
@@ -241,12 +243,10 @@ public class GuerresPuniquesApplication extends Application {
         }
     }
 
-    private void ajouterMenuContextuel(Armee armee) throws LwjglException {
-        MenuContextuel menuContextuel = new MenuContextuel(fenetre, 10, 10);
-        Action<Armee> actionAttaqueArmee = new ActionTextuelle<>(fenetre, menuContextuel, armee, 24f, policeDefaut, BLANC, descriptionsActions::attaquer);
-        menuContextuel.ajouter(actionAttaqueArmee);
+    private void ajouterMenuContextuel(Armee armee) {
+        ActionTextuelle<Armee> actionAttaqueArmee = new ActionTextuelle<>(fenetre, navigationJetons, armee, 24f, policeDefaut, BLANC, descriptionsActions::attaquer);
         actionsArmeesAttaquer.ajouter(armee, actionAttaqueArmee);
-        menusContextuelsArmees.put(armee, menuContextuel);
+        commandesArmees.put(armee, List.of(actionAttaqueArmee));
     }
 
     private void ajouterActions(Transport transport, boolean visible) throws LwjglException {
@@ -269,14 +269,12 @@ public class GuerresPuniquesApplication extends Application {
         }
     }
 
-    private void ajouterMenuContextuel(Transport transport) throws LwjglException {
-        MenuContextuel menuContextuel = new MenuContextuel(fenetre, 10, 10);
-        Action<Transport> actionTransportAttaquer = new ActionTextuelle<>(fenetre, menuContextuel, transport, 24f, policeDefaut, BLANC, descriptionsActions::attaquer);
-        Action<Transport> actionTransportEmbarquer = new ActionTextuelle<>(fenetre, menuContextuel, transport, 24f, policeDefaut, BLANC, descriptionsActions::embarquer);
-        menuContextuel.ajouter(actionTransportAttaquer, actionTransportEmbarquer);
+    private void ajouterMenuContextuel(Transport transport) {
+        ActionTextuelle<Transport> actionTransportAttaquer = new ActionTextuelle<>(fenetre, navigationJetons, transport, 24f, policeDefaut, BLANC, descriptionsActions::attaquer);
+        ActionTextuelle<Transport> actionTransportEmbarquer = new ActionTextuelle<>(fenetre, navigationJetons, transport, 24f, policeDefaut, BLANC, descriptionsActions::embarquer);
         actionsTransportsAttaquer.ajouter(transport, actionTransportAttaquer);
         actionsTransportsEmbarquer.ajouter(transport, actionTransportEmbarquer);
-        menusContextuelsTransports.put(transport, menuContextuel);
+        commandesTransports.put(transport, List.of(actionTransportAttaquer, actionTransportEmbarquer));
     }
 
     private Entite actionSauvegarde(UUID uuidFichier, String nom, NVGPolice police) {
@@ -376,14 +374,12 @@ public class GuerresPuniquesApplication extends Application {
         fenetre.souscrire("Attaques d'armée", actionsArmeesAttaquer.identifiables, action -> jeu.attaquer(action.objet()));
         fenetre.souscrire("Débarquements d'armée", actionsArmeesDebarquer.identifiables, action -> jeu.debarquer(action.objet()));
         fenetre.souscrire("Jetons armées", jetonsArmees.identifiables,
-                forme -> jeu.amorcer(jetonsArmees.objet(forme)),
-                forme -> menusContextuelsArmees.get(jetonsArmees.objet(forme)).placer(fenetre.projection(), fenetre.transformationEcran(), forme).apparaitre());
+                forme -> jeu.amorcer(jetonsArmees.objet(forme)));
         fenetre.souscrire("Transports", actionsTransports.identifiables, action -> jeu.amorcer(action.objet().transport));
         fenetre.souscrire("Attaques de transport", actionsTransportsAttaquer.identifiables, action -> jeu.attaquer(action.objet()));
         fenetre.souscrire("Embarquer dans un transport", actionsTransportsEmbarquer.identifiables, action -> jeu.embarquer(action.objet()));
         fenetre.souscrire("Jetons transports", jetonsTransports.identifiables,
-                forme -> jeu.amorcer(jetonsTransports.objet(forme)),
-                forme -> menusContextuelsTransports.get(jetonsTransports.objet(forme)).placer(fenetre.projection(), fenetre.transformationEcran(), forme).apparaitre());
+                forme -> jeu.amorcer(jetonsTransports.objet(forme)));
         fenetre.souscrire("Cases", cases.identifiables, forme -> {
             CoordonneeCase index = cases.objet(forme);
             jeu.deplacer(index.ligne(), index.colonne());
@@ -411,13 +407,13 @@ public class GuerresPuniquesApplication extends Application {
 
     private <T extends Type> void placer(Tangible<T> objet, Region region, boolean visible) throws LwjglException {
         Maillage jeton = quadrillage.ajouterJeton(region.ligne(), region.colonne(), objet.getType().ligne(), objet.getType().colonne());
+        numerosJetons.put(jeton, numerosJetons.size() + 1);
         switch (objet.getType()) {
             case TypeArmee _ -> {
                 Armee armee = (Armee) objet;
                 ajouterActions(armee, visible);
                 ajouterMenuContextuel(armee);
                 actionsArmees.identifiable(armee).lier(jeton);
-                menusContextuelsArmees.get(armee).lier(jeton);
                 jetonsArmees.ajouter(armee, jeton);
             }
             case TypeTransport _ -> {
@@ -425,7 +421,6 @@ public class GuerresPuniquesApplication extends Application {
                 ajouterActions(transport, visible);
                 ajouterMenuContextuel(transport);
                 actionsTransports.identifiable(transport).lier(jeton);
-                menusContextuelsTransports.get(transport).lier(jeton);
                 jetonsTransports.ajouter(transport, jeton);
 
                 for (Armee armee : transport.getArmees()) {
@@ -437,12 +432,13 @@ public class GuerresPuniquesApplication extends Application {
                 // Rien à faire
             }
         }
+        quadrillage.placerJetons(region.ligne(), region.colonne());
     }
 
     private void embarquer(Armee armee, Transport transport, Region region, boolean placer, boolean focaliser) {
         jetonsArmees.identifiable(armee).disparaitre();
         if (placer) {
-            quadrillage.placer(region.ligne(), region.colonne());
+            quadrillage.placerJetons(region.ligne(), region.colonne());
         }
 
         Action<CivilisationArmee> actionArmee = actionsArmees.identifiable(armee);
@@ -459,7 +455,7 @@ public class GuerresPuniquesApplication extends Application {
     private void debarquer(Transport transport, Armee armee, Region region, boolean placer) {
         jetonsArmees.identifiable(armee).apparaitre();
         if (placer) {
-            quadrillage.placer(region.ligne(), region.colonne());
+            quadrillage.placerJetons(region.ligne(), region.colonne());
         }
 
         Action<CivilisationArmee> actionArmee = actionsArmees.identifiable(armee);
@@ -501,6 +497,7 @@ public class GuerresPuniquesApplication extends Application {
 
             Maillage maillage = obtenirJeton(objet);
             if (maillage != null) {
+                quadrillage.mettreEnAvant(maillage);
                 maillage.activer();
             }
         }
@@ -549,6 +546,7 @@ public class GuerresPuniquesApplication extends Application {
 
     private void construirePlateauJeu() throws LwjglException {
         Path cheminMonde = dossierTextures.resolve("monde");
+        numerosJetons.clear();
         quadrillage = new Quadrillage(fenetre,
                 tailleQuadrillage,
                 tailleJetons,
@@ -556,6 +554,9 @@ public class GuerresPuniquesApplication extends Application {
                 Map.of(EtatVisuel.PSEUDO_BASE, cheminMonde.resolve("monde.png")),
                 true);
         cases.ajouter(quadrillage.casesParIndex());
+        navigationJetons = new ListeJetonsCase(fenetre, quadrillage, policeDefaut, this::decrireJeton,
+                this::commandesJeton, this::jetonsEmbarques, this::categorieJeton);
+        quadrillage.categoriserJetons(this::categorieJeton);
 
         for (Region region : jeu.regionsOccuper()) {
             for (Armee armee : region.getArmees()) {
@@ -564,7 +565,44 @@ public class GuerresPuniquesApplication extends Application {
             for (Transport transport : region.getTransports()) {
                 placer(transport, region, false);
             }
+            quadrillage.placerJetons(region.ligne(), region.colonne());
         }
+    }
+
+    private String decrireJeton(Maillage jeton) {
+        Armee armee = jetonsArmees.objet(jeton);
+        if (armee != null) {
+            return MessageFormat.format("Armée {0} — {1}, {2} — {3} unités, force {4}",
+                    numerosJetons.get(jeton), armee.getOrigine().getNom(), armee.getType().getLibelle(),
+                    armee.getUnites().size(), armee.getUnites().stream().mapToLong(unite -> unite.getType().getForce()).sum());
+        }
+        Transport transport = Objects.requireNonNull(jetonsTransports.objet(jeton), "Le jeton ne correspond à aucun transport.");
+        return MessageFormat.format("Transport {0} — {1}, {2} — {3} armées embarquées",
+                numerosJetons.get(jeton), transport.getOrigine().getNom(), transport.getType().getLibelle(), transport.getArmees().size());
+    }
+
+    private List<ActionTextuelle<?>> commandesJeton(Maillage jeton) {
+        Armee armee = jetonsArmees.objet(jeton);
+        if (armee != null) {
+            return Objects.requireNonNull(commandesArmees.get(armee), "Les actions de l'armée sont introuvables.");
+        }
+        Transport transport = Objects.requireNonNull(jetonsTransports.objet(jeton), "Le jeton ne correspond à aucun transport.");
+        return Objects.requireNonNull(commandesTransports.get(transport), "Les actions du transport sont introuvables.");
+    }
+
+    private List<Maillage> jetonsEmbarques(Maillage jeton) {
+        Transport transport = jetonsTransports.objet(jeton);
+        return transport == null ? List.of() : transport.getArmees().stream().map(jetonsArmees::identifiable).toList();
+    }
+
+    private String categorieJeton(Maillage jeton) {
+        if (jetonsArmees.objet(jeton) != null) {
+            return "A";
+        }
+        if (jetonsTransports.objet(jeton) != null) {
+            return "T";
+        }
+        return "";
     }
 
     private void construireBarreActions() throws LwjglException {

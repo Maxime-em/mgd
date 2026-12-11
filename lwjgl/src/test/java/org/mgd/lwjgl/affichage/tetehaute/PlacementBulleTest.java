@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.mgd.lwjgl.affichage.tetehaute.PlacementBulle.Rectangle;
+import org.mgd.lwjgl.commun.Rectangle;
 
 import java.util.List;
 import java.util.stream.Stream;
@@ -33,7 +33,7 @@ class PlacementBulleTest {
     @ParameterizedTest
     @MethodSource("positionsSelonLesBords")
     void choisitLePremierCoteDisponible(Cas cas) {
-        Rectangle resultat = PlacementBulle.calculer(cas.ancre, cas.largeur, cas.hauteur,
+        Rectangle resultat = PlacementPanneau.calculer(cas.ancre, cas.largeur, cas.hauteur,
                 cas.largeurEcran, cas.hauteurEcran, 5, List.of());
         Assertions.assertAll(
                 () -> Assertions.assertEquals(cas.attendu, resultat),
@@ -42,28 +42,28 @@ class PlacementBulleTest {
 
     @Test
     void choisitUnCotePlusProcheQueLesObstaclesSuccessifs() {
-        Rectangle resultat = PlacementBulle.calculer(new Rectangle(10, 10, 20, 20), 20, 20, 200, 100, 5,
+        Rectangle resultat = PlacementPanneau.calculer(new Rectangle(10, 10, 20, 20), 20, 20, 200, 100, 5,
                 List.of(new Rectangle(40, 10, 10, 20), new Rectangle(60, 10, 20, 20)));
         Assertions.assertEquals(new Rectangle(10, 35, 20, 20), resultat);
     }
 
     @Test
     void decaleAuDelaDesObstaclesSuccessifsQuandLesAutresCotesSontBloques() {
-        Rectangle resultat = PlacementBulle.calculer(new Rectangle(10, 10, 20, 20), 20, 20, 200, 45, 5,
+        Rectangle resultat = PlacementPanneau.calculer(new Rectangle(10, 10, 20, 20), 20, 20, 200, 45, 5,
                 List.of(new Rectangle(40, 0, 10, 45), new Rectangle(60, 0, 20, 45)));
         Assertions.assertEquals(new Rectangle(85, 10, 20, 20), resultat);
     }
 
     @Test
     void essaieLaGaucheQuandUnObstacleBloqueLaDroite() {
-        Rectangle resultat = PlacementBulle.calculer(new Rectangle(60, 10, 20, 20), 30, 20, 120, 100, 5,
+        Rectangle resultat = PlacementPanneau.calculer(new Rectangle(60, 10, 20, 20), 30, 20, 120, 100, 5,
                 List.of(new Rectangle(90, 10, 30, 20)));
         Assertions.assertEquals(new Rectangle(25, 10, 30, 20), resultat);
     }
 
     @Test
     void choisitLeCandidatDansLEcranSiAucunCoteNeConvient() {
-        Rectangle resultat = PlacementBulle.calculer(new Rectangle(40, 40, 20, 20), 90, 90, 100, 100, 5, List.of());
+        Rectangle resultat = PlacementPanneau.calculer(new Rectangle(40, 40, 20, 20), 90, 90, 100, 100, 5, List.of());
         Assertions.assertAll(
                 () -> Assertions.assertEquals(new Rectangle(10, 10, 90, 90), resultat),
                 () -> Assertions.assertTrue(resultat.dans(100, 100)));
@@ -73,7 +73,7 @@ class PlacementBulleTest {
     void choisitLeCandidatDansLEcranLePlusProcheSiLesObstaclesBloquentTout() {
         Rectangle ancre = new Rectangle(40, 40, 20, 20);
         Rectangle obstacle = new Rectangle(0, 0, 100, 100);
-        Rectangle resultat = PlacementBulle.calculer(ancre, 20, 20, 100, 100, 5, List.of(obstacle));
+        Rectangle resultat = PlacementPanneau.calculer(ancre, 20, 20, 100, 100, 5, List.of(obstacle));
         Assertions.assertAll(
                 () -> Assertions.assertEquals(new Rectangle(40, 40, 20, 20), resultat),
                 () -> Assertions.assertTrue(resultat.dans(100, 100)),
@@ -82,7 +82,7 @@ class PlacementBulleTest {
 
     @Test
     void conserveLePremierCandidatSiAucunNeTientDansLEcran() {
-        Rectangle resultat = PlacementBulle.calculer(new Rectangle(40, 40, 20, 20), 110, 110, 100, 100, 5, List.of());
+        Rectangle resultat = PlacementPanneau.calculer(new Rectangle(40, 40, 20, 20), 110, 110, 100, 100, 5, List.of());
         Assertions.assertAll(
                 () -> Assertions.assertEquals(new Rectangle(-75, -75, 110, 110), resultat),
                 () -> Assertions.assertFalse(resultat.dans(100, 100)));
@@ -90,7 +90,7 @@ class PlacementBulleTest {
 
     @Test
     void autoriseLaDistanceExactementEgaleALaMarge() {
-        Rectangle resultat = PlacementBulle.calculer(new Rectangle(10, 10, 20, 20), 20, 20, 100, 100, 5,
+        Rectangle resultat = PlacementPanneau.calculer(new Rectangle(10, 10, 20, 20), 20, 20, 100, 100, 5,
                 List.of(new Rectangle(60, 10, 10, 20)));
         Assertions.assertEquals(new Rectangle(35, 10, 20, 20), resultat);
     }
@@ -98,7 +98,7 @@ class PlacementBulleTest {
     @ParameterizedTest
     @MethodSource("decalagesSelonLaDirection")
     void respecteLaMargeEnChoisissantLeCoteLePlusProche(CasDecalage cas) {
-        Rectangle resultat = PlacementBulle.calculer(cas.ancre, cas.largeur, cas.hauteur,
+        Rectangle resultat = PlacementPanneau.calculer(cas.ancre, cas.largeur, cas.hauteur,
                 cas.largeurEcran, cas.hauteurEcran, 5, List.of(cas.obstacle));
         Assertions.assertAll(
                 () -> Assertions.assertEquals(cas.attendu, resultat),
@@ -107,14 +107,14 @@ class PlacementBulleTest {
 
     @Test
     void changeDeCoteLorsqueLaDistanceEstInferieureALaMarge() {
-        Rectangle resultat = PlacementBulle.calculer(new Rectangle(10, 10, 20, 20), 20, 20, 100, 100, 5,
+        Rectangle resultat = PlacementPanneau.calculer(new Rectangle(10, 10, 20, 20), 20, 20, 100, 100, 5,
                 List.of(new Rectangle(58, 10, 10, 20)));
         Assertions.assertEquals(new Rectangle(10, 35, 20, 20), resultat);
     }
 
     @Test
     void tientCompteDeLaMargePerpendiculaireAuDecalage() {
-        Rectangle resultat = PlacementBulle.calculer(new Rectangle(10, 10, 20, 20), 20, 20, 100, 100, 5,
+        Rectangle resultat = PlacementPanneau.calculer(new Rectangle(10, 10, 20, 20), 20, 20, 100, 100, 5,
                 List.of(new Rectangle(40, 34, 10, 20)));
         Assertions.assertEquals(new Rectangle(35, 9, 20, 20), resultat);
     }
@@ -122,7 +122,7 @@ class PlacementBulleTest {
     @Test
     void placeLaBulleAuPlusPresHorsDuPanneauContenantSonAncre() {
         Rectangle panneau = new Rectangle(100, 100, 80, 400);
-        Rectangle resultat = PlacementBulle.calculer(new Rectangle(110, 120, 40, 40), 80, 60, 400, 600, 5,
+        Rectangle resultat = PlacementPanneau.calculer(new Rectangle(110, 120, 40, 40), 80, 60, 400, 600, 5,
                 List.of(new Rectangle(0, 100, 100, 400), panneau));
         Assertions.assertAll(
                 () -> Assertions.assertEquals(new Rectangle(110, 35, 80, 60), resultat),
@@ -132,7 +132,7 @@ class PlacementBulleTest {
     @Test
     void placeAuPlusPresDuPanneauQuandLaDroiteEstHorsEcran() {
         Rectangle panneau = new Rectangle(200, 100, 80, 400);
-        Rectangle resultat = PlacementBulle.calculer(new Rectangle(230, 120, 40, 40), 80, 60, 300, 600, 5,
+        Rectangle resultat = PlacementPanneau.calculer(new Rectangle(230, 120, 40, 40), 80, 60, 300, 600, 5,
                 List.of(new Rectangle(280, 100, 20, 400), panneau));
         Assertions.assertAll(
                 () -> Assertions.assertEquals(new Rectangle(220, 35, 80, 60), resultat),
@@ -142,7 +142,7 @@ class PlacementBulleTest {
     @Test
     void placeLaBulleDuneAutreBarreAuDelaDuPanneau() {
         Rectangle panneau = new Rectangle(110, 140, 70, 730);
-        Rectangle resultat = PlacementBulle.calculer(new Rectangle(120, 880, 100, 100), 200, 70, 1700, 980, 5,
+        Rectangle resultat = PlacementPanneau.calculer(new Rectangle(120, 880, 100, 100), 200, 70, 1700, 980, 5,
                 List.of(new Rectangle(120, 880, 1460, 100), panneau));
         Assertions.assertAll(
                 () -> Assertions.assertEquals(new Rectangle(185, 805, 200, 70), resultat),
@@ -154,8 +154,8 @@ class PlacementBulleTest {
         Rectangle ancre = new Rectangle(120, 880, 100, 100);
         Rectangle barre = new Rectangle(120, 880, 1460, 100);
         Rectangle panneau = new Rectangle(110, 140, 70, 730);
-        Rectangle resultat = PlacementBulle.calculer(ancre, 200, 70, 1700, 980, 5, List.of(barre, panneau));
-        Rectangle resultatInverse = PlacementBulle.calculer(ancre, 200, 70, 1700, 980, 5, List.of(panneau, barre));
+        Rectangle resultat = PlacementPanneau.calculer(ancre, 200, 70, 1700, 980, 5, List.of(barre, panneau));
+        Rectangle resultatInverse = PlacementPanneau.calculer(ancre, 200, 70, 1700, 980, 5, List.of(panneau, barre));
         Assertions.assertAll(
                 () -> Assertions.assertEquals(new Rectangle(185, 805, 200, 70), resultat),
                 () -> Assertions.assertEquals(resultat, resultatInverse),

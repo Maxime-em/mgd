@@ -21,21 +21,21 @@ et leur comportement, tandis que `lwjgl` gère la boucle d'exécution, le rendu 
 
 ## Architecture
 
-| Composant                                                      | Rôle                                                                                                                                              |
-|----------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------|
-| `Application`                                                  | Classe de base de l'application : configure les ressources, initialise OpenGL, appelle `peupler()`, démarre la boucle puis libère les ressources. |
-| `Fenetre`                                                      | Fenêtre GLFW, contexte de rendu, objets affichés, caméra et événements d'interaction.                                                             |
-| `ObjetAffichable`                                              | Base commune des objets affichés : identité, priorité, dimensions et états de visibilité, d'activation et de survol.                              |
-| `GroupeFormes<G>`                                              | Groupe de maillages (`Maillage`), avec transformation, visibilité, ordre d'affichage et gestion du survol.                                        |
-| `Maillage` / `Quadrilatere`                                    | Géométrie OpenGL, texture, sélection et transitions de déplacement.                                                                               |
-| `Quadrillage`                                                  | Composant spécialisé pour construire une grille et y placer des jetons.                                                                           |
-| `AffichageTeteHaute`                                           | Base des composants d'interface dessinés par NanoVG.                                                                                              |
-| `Menu`, `Barre`, `MenuContextuel`, `Informations`, `BulleAide` | Composants d'interface réutilisables.                                                                                                             |
-| `Entite`, `Action`, `Liste`, `Disposition`, `Options`          | Briques de contenu, d'interaction, de pagination et de mise en page de l'interface.                                                               |
-| `GestionnaireOmbrages`                                         | Enregistrement, compilation et utilisation des programmes d'ombrage OpenGL et de leurs uniformes.                                                 |
-| `ChargeurTextures`                                             | Chargement et libération des textures OpenGL à partir de fichiers image.                                                                          |
-| `GestionnaireEvenementsGlfw`                                   | Adaptation des callbacks GLFW aux détecteurs enregistrés par fenêtre.                                                                             |
-| `Transition`                                                   | Interpolation temporelle de valeurs, utilisée notamment pour animer les formes.                                                                   |
+| Composant                                             | Rôle                                                                                                                                              |
+|-------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------|
+| `Application`                                         | Classe de base de l'application : configure les ressources, initialise OpenGL, appelle `peupler()`, démarre la boucle puis libère les ressources. |
+| `Fenetre`                                             | Fenêtre GLFW, contexte de rendu, objets affichés, caméra et événements d'interaction.                                                             |
+| `ObjetAffichable`                                     | Base commune des objets affichés : identité, priorité, dimensions et états de visibilité, d'activation et de survol.                              |
+| `GroupeFormes<G>`                                     | Groupe de maillages (`Maillage`), avec transformation, visibilité, ordre d'affichage et gestion du survol.                                        |
+| `Maillage` / `Quadrilatere`                           | Géométrie OpenGL, texture, sélection et transitions de déplacement.                                                                               |
+| `Quadrillage`                                         | Composant spécialisé pour construire une grille et y placer des jetons.                                                                           |
+| `AffichageTeteHaute`                                  | Base des composants d'interface dessinés par NanoVG.                                                                                              |
+| `Menu`, `Barre`, `Informations`, `BulleAide`          | Composants d'interface réutilisables.                                                                                                             |
+| `Entite`, `Action`, `Liste`, `Disposition`, `Options` | Briques de contenu, d'interaction, de pagination et de mise en page de l'interface.                                                               |
+| `GestionnaireOmbrages`                                | Enregistrement, compilation et utilisation des programmes d'ombrage OpenGL et de leurs uniformes.                                                 |
+| `ChargeurTextures`                                    | Chargement et libération des textures OpenGL à partir de fichiers image.                                                                          |
+| `GestionnaireEvenementsGlfw`                          | Adaptation des callbacks GLFW aux détecteurs enregistrés par fenêtre.                                                                             |
+| `Transition`                                          | Interpolation temporelle de valeurs, utilisée notamment pour animer les formes.                                                                   |
 
 ### Interactions et affichage
 
@@ -49,12 +49,6 @@ Les méthodes `apparaitre()` et `disparaitre()` contrôlent la visibilité ; `ac
 `desurvoler()` modifient les autres états communs. Les entités NanoVG calculent leur survol à partir de leurs
 dimensions. Leur état est remis à zéro lorsqu'elles disparaissent ou lorsque leur affichage efface le survol.
 Les composants gèrent leur visibilité et leurs états de survol selon leur propre comportement.
-
-Un `MenuContextuel` contient une `Liste` d'entités et peut être associé à des objets affichables avec `lier()`.
-`placer(projection, transformationEcran, maillage)` positionne la liste à partir du maillage ; `apparaitre()` rend
-ensuite le menu visible. Le survol du menu ou d'une liaison visible participe à son maintien à l'écran. Une sélection
-dans la liste transmet l'entité survolée et ferme le menu ; une sélection dans sa marge conserve le menu ouvert.
-Lorsque plusieurs entités se chevauchent, la première correspondant au survol est retenue.
 
 `Barre.informer(entite, police, texte, visible)` regroupe les lignes dynamiques dans une `BulleAide` liée à l'entité.
 La barre active les bulles de son groupe visible ; elles s'affichent au survol de l'entité ou d'une de ses liaisons.

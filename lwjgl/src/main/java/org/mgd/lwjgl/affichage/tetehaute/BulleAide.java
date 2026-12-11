@@ -9,11 +9,11 @@ import org.mgd.lwjgl.affichage.tetehaute.Disposition.Alignement;
 import org.mgd.lwjgl.affichage.tetehaute.Disposition.Dimensionnement;
 import org.mgd.lwjgl.affichage.tetehaute.Disposition.Justification;
 import org.mgd.lwjgl.affichage.tetehaute.Disposition.Orientation;
-import org.mgd.lwjgl.affichage.tetehaute.PlacementBulle.Rectangle;
 import org.mgd.lwjgl.affichage.tetehaute.composant.ActionTextuelle;
 import org.mgd.lwjgl.affichage.tetehaute.composant.Entite;
 import org.mgd.lwjgl.affichage.tetehaute.composant.Liste;
 import org.mgd.lwjgl.affichage.tetehaute.nvg.NVGPolice;
+import org.mgd.lwjgl.commun.Rectangle;
 import org.mgd.lwjgl.exception.LwjglException;
 
 import java.util.LinkedList;
@@ -81,7 +81,7 @@ public class BulleAide extends AffichageTeteHaute {
         int haut = objetsLies.stream().filter(ObjetAffichable::visible).mapToInt(ObjetAffichable::ordonnee).min().orElse(0);
         int bas = objetsLies.stream().filter(ObjetAffichable::visible).mapToInt(objet -> objet.ordonnee() + objet.hauteur()).max().orElse(0);
         List<Rectangle> obstacles = parent.objetMaj().stream().filter(objet -> objet != this && objet.visible() && !objetsLies.contains(objet)).filter(objet -> objet.largeur() > 0 && objet.hauteur() > 0).map(objet -> new Rectangle(objet.abscisse(), objet.ordonnee(), objet.largeur(), objet.hauteur())).toList();
-        Rectangle emplacement = PlacementBulle.calculer(new Rectangle(gauche, haut, droite - gauche, bas - haut), informations.largeur(), informations.hauteur(), parent.largeur(), parent.hauteur(), MARGE_INFORMATIONS, obstacles);
+        Rectangle emplacement = PlacementPanneau.calculer(new Rectangle(gauche, haut, droite - gauche, bas - haut), informations.largeur(), informations.hauteur(), parent.largeur(), parent.hauteur(), MARGE_INFORMATIONS, obstacles);
         informations.placer(emplacement.abscisse(), emplacement.ordonnee());
         super.placer(emplacement.abscisse(), emplacement.ordonnee());
         proportionner(emplacement.largeur(), emplacement.hauteur());
